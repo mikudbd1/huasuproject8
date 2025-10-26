@@ -1,0 +1,3269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花苏论坛</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#E8F3FF',
+                        neutral: '#F5F7FA',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            }
+            .floating-btn {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 4px 12px rgba(22, 93, 255, 0.3);
+                transition: all 0.2s ease;
+                z-index: 40;
+            }
+            .floating-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 6px 16px rgba(22, 93, 255, 0.4);
+            }
+        }
+        
+        /* 暗黑主题样式 */
+        .dark-theme {
+            /* 基础颜色切换 */
+            --primary-color: #dc2626; /* 红色主题色 */
+            --background-color: #000000;
+            --text-color: #cccccc;
+            --card-background: #1f2937;
+            --border-color: #374151;
+            --hover-background: #374151;
+        }
+        
+        /* 暗黑主题元素样式 */
+        .dark-theme body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+        
+        .dark-theme .bg-white,
+        .dark-theme .bg-gray-50 {
+            background-color: var(--card-background);
+        }
+        
+        .dark-theme .text-black {
+            color: var(--text-color);
+        }
+        
+        .dark-theme .border-gray-200,
+        .dark-theme .border-gray-300 {
+            border-color: var(--border-color);
+        }
+        
+        .dark-theme .bg-primary {
+            background-color: var(--primary-color);
+        }
+        
+        .dark-theme .text-primary {
+            color: var(--primary-color);
+        }
+        
+        .dark-theme .hover\:bg-gray-100:hover,
+        .dark-theme .hover\:bg-gray-50:hover {
+            background-color: var(--hover-background);
+        }
+        
+        .dark-theme .focus\:ring-primary {
+            --tw-ring-color: var(--primary-color);
+        }
+        
+        .dark-theme .focus\:border-primary {
+            border-color: var(--primary-color);
+        }
+        
+        .dark-theme .text-gray-600 {
+            color: #9ca3af;
+        }
+        
+        .dark-theme .text-gray-700 {
+            color: #d1d5db;
+        }
+        
+        .dark-theme .floating-btn {
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .dark-theme .floating-btn:hover {
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .dark-theme .input-field {
+            background-color: var(--card-background);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+    </style>
+</head>
+<body class="bg-white text-black font-sans min-h-screen">
+    <!-- 页面容器 -->
+    <div id="app" class="w-full min-h-screen">
+        <!-- 登录页面 -->
+        <div id="login-page" class="w-full min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-blue-50 to-white">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-10">
+                    <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-2 text-black">Nabhani&Sultan</h1>
+                    <p class="text-gray-600">产品啊我们为你们带来了不会被举报的论坛</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4 text-center">登录</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="login-username" class="block text-sm font-medium mb-1">用户名</label>
+                            <input type="text" id="login-username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请输入用户名">
+                        </div>
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium mb-1">密码</label>
+                            <input type="password" id="login-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请输入密码">
+                        </div>
+                        <button id="login-btn" class="w-full bg-primary text-white py-2 px-4 rounded-lg hover:bg-primary/90 transition font-medium">登录</button>
+                        <p class="text-center text-sm">
+                            还没有账号？<span id="go-register" class="text-primary cursor-pointer hover:underline">注册</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册页面 -->
+        <div id="register-page" class="w-full min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-blue-50 to-white hidden">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-10">
+                    <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold mb-2 text-black">Nabhani&Sultan</h1>
+                    <p class="text-gray-600">产品啊我们为你们带来了不会被举报的论坛</p>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <h2 class="text-xl font-semibold mb-4 text-center">注册</h2>
+                    <p class="text-red-500 font-bold text-sm mb-4">该平台保密性和安全性约为零，请勿设置与任何其他平台账户密码相关的用户名或密码，造成的风险与后果自负</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="register-username" class="block text-sm font-medium mb-1">用户名（仅英文和数字）</label>
+                            <input type="text" id="register-username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请设置用户名">
+                        </div>
+                        <div>
+                            <label for="register-password" class="block text-sm font-medium mb-1">密码</label>
+                            <input type="password" id="register-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请设置密码">
+                        </div>
+                        <div>
+                            <label for="register-answer" class="block text-sm font-medium mb-1">功能测试中，问题暂定</label>
+                            <input type="text" id="register-answer" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请输入答案">
+                        </div>
+                        <button id="register-btn" class="w-full bg-primary text-white py-2 px-4 rounded-lg hover:bg-primary/90 transition font-medium">注册</button>
+                        <p class="text-center text-sm">
+                            已有账号？<span id="go-login" class="text-primary cursor-pointer hover:underline">登录</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 论坛主页 -->
+        <div id="forum-page" class="w-full min-h-screen hidden">
+            <!-- 顶部导航 -->
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+                <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                    <div class="font-bold text-xl text-primary">花苏论坛</div>
+                    <div class="flex items-center space-x-4">
+                        <button id="search-btn" class="p-2 hover:bg-gray-100 rounded-full transition">
+                            <i class="fa fa-search"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-btn" class="flex items-center space-x-1">
+                                <span id="current-username" class="font-medium"></span>
+                                <i class="fa fa-angle-down"></i>
+                            </button>
+                            <div id="user-menu" class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 hidden z-10">
+                                <a href="#" id="go-profile" class="block px-4 py-2 hover:bg-gray-100 transition">个人主页</a>
+                                <a href="#" id="logout-btn" class="block px-4 py-2 hover:bg-gray-100 transition">退出登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 搜索框 (默认隐藏) -->
+            <div id="search-container" class="bg-gray-50 p-4 border-b border-gray-200 hidden">
+                <div class="flex">
+                    <input type="text" id="search-input" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none" placeholder="搜索用户名或标题...">
+                    <button id="do-search" class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-primary/90 transition">
+                        <i class="fa fa-search"></i>
+                    </button>
+                    <button id="cancel-search" class="ml-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                        取消
+                    </button>
+                </div>
+            </div>
+
+            <!-- 内容区域 -->
+            <main class="container mx-auto px-4 py-6">
+                <!-- 分类标签 -->
+                <div class="flex overflow-x-auto pb-2 mb-6 space-x-2 no-scrollbar">
+                    <button class="category-btn whitespace-nowrap px-4 py-2 bg-primary text-white rounded-full" data-category="latest">最新</button>
+                    <button class="category-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-category="following">关注</button>
+                    <button class="category-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-category="sections">分区</button>
+                    <button class="category-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-category="dev">【🦊🐱】</button>
+                </div>
+
+                <!-- 分区筛选 (默认隐藏) -->
+                <div id="sections-filter" class="flex overflow-x-auto pb-4 mb-6 space-x-2 no-scrollbar hidden">
+                    <button class="section-btn whitespace-nowrap px-4 py-2 bg-primary text-white rounded-full" data-section="all">全部</button>
+                    <button class="section-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-section="文">【文】</button>
+                    <button class="section-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-section="图">【图】</button>
+                    <button class="section-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-section="交流">【交流】</button>
+                    <button class="section-btn whitespace-nowrap px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-full transition" data-section="其他">【其他】</button>
+                </div>
+
+                <!-- 排序筛选 (默认隐藏) -->
+                <div id="sort-filter" class="flex justify-end mb-6 hidden">
+                    <select id="sort-select" class="border border-gray-300 rounded-lg px-3 py-1 focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                        <option value="newest">最新发布</option>
+                        <option value="mostLiked">点赞最多</option>
+                    </select>
+                </div>
+
+                <!-- 动物交互界面 (默认隐藏) -->
+                <div id="dev-message" class="bg-gray-100 rounded-lg p-8 hidden">
+                    <h2 class="text-xl font-bold text-center mb-6 text-primary">神秘的花狐狸和菠萝猫霸占了这里！（测试中，功能不完全）</h2>
+                    
+                    <!-- 图案显示 -->
+                    <div class="text-center text-4xl mb-8">
+                        <p class="mb-2">ᯠ _ ̫ _ ᯄ ੭</p>
+                        <p>ฅ^◝ﻌ◜^ฅ</p>
+                    </div>
+                    
+                    <!-- 好感度显示 -->
+                    <div class="bg-white rounded-lg p-4 mb-8 text-center">
+                        <div class="flex justify-center gap-8 mb-4">
+                            <div>
+                                <span class="text-lg font-bold">🦊 花狐狸好感度：</span>
+                                <span id="flower-fox-favorability" class="text-primary font-bold">0</span>
+                            </div>
+                            <div>
+                                <span class="text-lg font-bold">🐱 菠萝猫好感度：</span>
+                                <span id="pineapple-cat-favorability" class="text-primary font-bold">0</span>
+                            </div>
+                        </div>
+                        <div id="interaction-message" class="text-gray-600 min-h-[24px]"></div>
+                    </div>
+                    
+                    <!-- 交互按钮 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4">
+                            <button id="pet-head-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">摸头</button>
+                            <button id="feed-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">喂食</button>
+                            <button id="play-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">玩耍</button>
+                        </div>
+                        <div class="space-y-4">
+                            <button id="change-outfit-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">换装</button>
+                            <button id="mystery-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">？？？</button>
+                            <button id="observe-btn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition">观察</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 喂食选项弹窗 (默认隐藏) -->
+                    <div id="feed-options-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+                        <div class="bg-white rounded-xl w-full max-w-md p-6">
+                            <h3 class="text-xl font-semibold mb-4 text-center">选择食物</h3>
+                            <div class="space-y-3">
+                                <button id="feed-rat-btn" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                                    <span>老鼠 (1积分)</span>
+                                    <span class="text-sm text-gray-500">菠萝猫很生气，好感-1</span>
+                                </button>
+                                <button id="feed-can-btn" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                                    <span>猫罐头 (3积分)</span>
+                                    <span class="text-sm text-gray-500">菠萝猫闻了闻，没有吃</span>
+                                </button>
+                                <button id="feed-banquet-btn" class="w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                                    <span>满汉全席 (5积分)</span>
+                                    <span class="text-sm text-gray-500">好感+5</span>
+                                </button>
+                            </div>
+                            <button id="close-feed-modal-btn" class="w-full mt-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">取消</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 帖子列表 -->
+                <div id="posts-container" class="space-y-6">
+                    <!-- 帖子将通过JS动态生成 -->
+                </div>
+            </main>
+
+            <!-- 右下角发布按钮 -->
+            <button id="create-post-btn" class="floating-btn bg-primary text-white">
+                <i class="fa fa-plus text-xl"></i>
+            </button>
+        </div>
+
+        <!-- 发布帖子弹窗 -->
+        <div id="create-post-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-xl font-semibold">发布新帖</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="post-title" class="block text-sm font-medium mb-1">标题</label>
+                        <input type="text" id="post-title" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请输入帖子标题">
+                    </div>
+                    <div>
+                        <label for="post-content" class="block text-sm font-medium mb-1">内容</label>
+                        <textarea id="post-content" rows="6" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="请输入帖子内容"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">图片（电脑端按住Ctrl键多选，手机端自动支持多选，最多10张，每张不超过15MB）</label>
+                        <input type="file" id="post-images" multiple accept="image/*" class="hidden" multiple>                        
+                        <label for="post-images" class="w-full py-3 bg-primary text-white text-center rounded-lg cursor-pointer hover:bg-primary/90 transition">
+                            <i class="fa fa-plus mr-2"></i>选择图片（支持多张）
+                        </label>
+                        <div id="preview-images" class="mt-2 flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <label for="post-tags" class="block text-sm font-medium mb-1">标签（最多20个，回车键分割）</label>
+                        <input type="text" id="post-tags" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="输入标签后按回车添加">
+                        <div id="tags-container" class="flex flex-wrap gap-2 mt-2"></div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">分区（必选）</label>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-section" value="文" class="form-radio text-primary focus:ring-primary">
+                                <span class="ml-1">【文】</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-section" value="图" class="form-radio text-primary focus:ring-primary">
+                                <span class="ml-1">【图】</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-section" value="交流" class="form-radio text-primary focus:ring-primary">
+                                <span class="ml-1">【交流】</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-section" value="其他" class="form-radio text-primary focus:ring-primary">
+                                <span class="ml-1">【其他】</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 帖子可见性设置 -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1">帖子可见性</label>
+                        <div class="flex flex-wrap gap-4">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-visibility" value="public" class="form-radio text-primary focus:ring-primary" checked>
+                                <span class="ml-1">【公开可见】</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="post-visibility" value="points-locked" class="form-radio text-primary focus:ring-primary">
+                                <span class="ml-1">【积分解锁】</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 积分解锁所需积分 -->
+                    <div id="points-required-container">
+                        <label for="points-required" class="block text-sm font-medium mb-1">解锁所需积分（1-100）</label>
+                        <input type="number" id="points-required" min="1" max="100" value="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                        <p class="text-xs text-gray-500 mt-1">用户需要支付相应积分才能查看帖子内容</p>
+                    </div>
+                </div>
+                <div class="p-6 border-t border-gray-200 flex justify-end space-x-4">
+                    <button id="cancel-post" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">取消</button>
+                    <button id="submit-post" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">发布</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 帖子详情页 -->
+        <div id="post-detail-page" class="w-full min-h-screen hidden">
+            <!-- 顶部导航 -->
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+                <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                    <button id="back-to-forum" class="text-primary flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 返回
+                    </button>
+                    <div class="font-bold text-xl text-primary">花苏论坛</div>
+                    <div class="w-8"></div> <!-- 占位元素，保持布局对称 -->
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="container mx-auto px-4 py-6">
+                <div id="post-detail" class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <!-- 帖子内容将通过JS动态生成 -->
+                </div>
+
+                <!-- 回复区域 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">回复 ( <span id="comments-count">0</span> )</h3>
+                    
+                    <!-- 回复输入框 -->
+                    <div class="mb-6">
+                        <textarea id="comment-content" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="写下你的回复..."></textarea>
+                        <div class="flex justify-end mt-2">
+                            <button id="submit-comment" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">回复</button>
+                        </div>
+                    </div>
+
+                    <!-- 回复列表 -->
+                    <div id="comments-container" class="space-y-6">
+                        <!-- 回复将通过JS动态生成 -->
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 个人主页 -->
+        <div id="profile-page" class="w-full min-h-screen hidden">
+            <!-- 顶部导航 -->
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+                <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                    <button id="back-to-forum-from-profile" class="text-primary flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 返回
+                    </button>
+                    <div class="font-bold text-xl text-primary">个人主页</div>
+                    <div class="w-8"></div> <!-- 占位元素，保持布局对称 -->
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="container mx-auto px-4 py-6">
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 id="profile-username" class="text-2xl font-bold mb-2"></h2>
+                    <div id="profile-actions" class="flex space-x-4 mb-4">
+                        <!-- 关注/取消关注按钮将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 个人主页标签页 -->
+                <div class="border-b border-gray-200 mb-6">
+                    <div class="flex overflow-x-auto no-scrollbar">
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-primary text-primary font-medium" data-tab="my-posts">我的帖子</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="blocked-tags">屏蔽设置</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="collections">我的收藏</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="following">我的关注</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="replies">收到的回复</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="likes">收到的点赞</button>
+                        <button class="profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition" data-tab="theme-settings">主题设置</button>
+                    </div>
+                </div>
+
+                <!-- 个人主页内容区域 -->
+                <div id="profile-content">
+                    <!-- 我的帖子 -->
+                    <div id="my-posts-tab" class="profile-tab-content">
+                        <div id="user-posts-container" class="space-y-6">
+                            <!-- 帖子将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 屏蔽设置 -->
+                    <div id="blocked-tags-tab" class="profile-tab-content hidden">
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-semibold mb-4">屏蔽标签（最多30个）</h3>
+                            <div class="flex mb-4">
+                                <input type="text" id="block-tag-input" class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="输入要屏蔽的标签">
+                                <button id="add-block-tag" class="bg-primary text-white px-4 py-2 rounded-r-lg hover:bg-primary/90 transition">添加</button>
+                            </div>
+                            <div id="blocked-tags-container" class="flex flex-wrap gap-2">
+                                <!-- 屏蔽的标签将通过JS动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 我的收藏 -->
+                    <div id="collections-tab" class="profile-tab-content hidden">
+                        <div id="collections-container" class="space-y-6">
+                            <!-- 收藏的帖子将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 我的关注 -->
+                    <div id="following-tab" class="profile-tab-content hidden">
+                        <div id="following-container" class="space-y-4">
+                            <!-- 关注的用户将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 收到的回复 -->
+                    <div id="replies-tab" class="profile-tab-content hidden">
+                        <div id="received-replies-container" class="space-y-6">
+                            <!-- 收到的回复将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 收到的点赞 -->
+                    <div id="likes-tab" class="profile-tab-content hidden">
+                        <div id="received-likes-container" class="space-y-6">
+                            <!-- 收到的点赞将通过JS动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <!-- 主题设置 -->
+                    <div id="theme-settings-tab" class="profile-tab-content hidden">
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-semibold mb-4">主题设置</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition" id="theme-default">
+                                    <input type="radio" name="theme" id="radio-default" class="mr-3" checked>
+                                    <label for="radio-default" class="cursor-pointer flex-1">默认主题</label>
+                                    <div class="flex space-x-1">
+                                        <div class="w-4 h-4 rounded-full bg-[#165DFF]"></div>
+                                        <div class="w-4 h-4 rounded-full bg-white"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition" id="theme-dark">
+                                    <input type="radio" name="theme" id="radio-dark" class="mr-3">
+                                    <label for="radio-dark" class="cursor-pointer flex-1">另一个主题</label>
+                                    <div class="flex space-x-1">
+                                        <div class="w-4 h-4 rounded-full bg-red-600"></div>
+                                        <div class="w-4 h-4 rounded-full bg-black"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 其他用户主页 -->
+        <div id="other-user-page" class="w-full min-h-screen hidden">
+            <!-- 顶部导航 -->
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+                <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                    <button id="back-to-forum-from-other" class="text-primary flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 返回
+                    </button>
+                    <div class="font-bold text-xl text-primary">用户主页</div>
+                    <div class="w-8"></div> <!-- 占位元素，保持布局对称 -->
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <main class="container mx-auto px-4 py-6">
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <h2 id="other-username" class="text-2xl font-bold mb-2"></h2>
+                    <div id="other-user-actions" class="flex space-x-4 mb-4">
+                        <!-- 关注/取消关注按钮将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 用户帖子 -->
+                <div id="other-user-posts-container" class="space-y-6">
+                    <!-- 帖子将通过JS动态生成 -->
+                </div>
+            </main>
+        </div>
+
+        <!-- 楼中楼回复弹窗 -->
+        <div id="reply-comment-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-xl w-full max-w-md">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-xl font-semibold">回复</h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label for="reply-comment-content" class="block text-sm font-medium mb-1">回复内容</label>
+                        <textarea id="reply-comment-content" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"></textarea>
+                    </div>
+                </div>
+                <div class="p-6 border-t border-gray-200 flex justify-end space-x-4">
+                    <button id="cancel-reply-comment" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">取消</button>
+                    <button id="submit-reply-comment" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">回复</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储与初始化
+        const initData = () => {
+            // 检查localStorage中是否已有数据，没有则初始化
+        if (!localStorage.getItem('users')) {
+            const defaultUsers = [
+                {
+                    id: '1',
+                    username: 'admin',
+                    password: 'admin123',
+                    email: 'admin@example.com',
+                    avatar: 'https://picsum.photos/seed/admin/200',
+                    bio: '这是管理员账号',
+                    collections: [],
+                    blockedTags: [],
+                    points: 0,
+                    dailyPoints: 0,
+                    lastPointDate: new Date().toDateString(),
+                    role: 'admin'
+                },
+                {
+                    id: '2',
+                    username: 'user1',
+                    password: 'user123',
+                    email: 'user1@example.com',
+                    avatar: 'https://picsum.photos/seed/user1/200',
+                    bio: '这是一个测试用户',
+                    collections: [],
+                    blockedTags: [],
+                    points: 0,
+                    dailyPoints: 0,
+                    lastPointDate: new Date().toDateString(),
+                    role: 'user'
+                },
+                {
+                    id: '3',
+                    username: 'xulan',
+                    password: 'xulan123',
+                    email: 'xulan@example.com',
+                    avatar: 'https://picsum.photos/seed/xulan/200',
+                    bio: '这是版主账号',
+                    collections: [],
+                    blockedTags: [],
+                    points: 0,
+                    dailyPoints: 0,
+                    lastPointDate: new Date().toDateString(),
+                    role: 'moderator'
+                }
+            ];
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+        }
+
+        if (!localStorage.getItem('posts')) {
+            const defaultPosts = [
+                {
+                    id: '1',
+                    title: '【置顶测试论坛规则】',
+                    content: '这是一个测试贴，可以在这里刷积分。/n关于积分功能：数值待定/n感恩所有帮忙测试的老师',
+                    images: [],
+                    tags: ['公告'],
+                    section: '其他',
+                    authorId: '3',
+                    authorName: 'xulan',
+                    timestamp: Date.now(),
+                    likes: [],
+                    comments: [],
+                    isPinned: true
+                },
+                {
+                    id: '2',
+                    title: '【积分功能测试】',
+                    content: '这是一个积分功能测试帖子',
+                    images: [],
+                    tags: ['测试'],
+                    section: '其他',
+                    authorId: '3',
+                    authorName: 'xulan',
+                    timestamp: Date.now(),
+                    likes: [],
+                    comments: [],
+                    isPinned: false,
+                    isPointsLocked: true,
+                    pointsRequired: 5
+                }
+            ];
+            localStorage.setItem('posts', JSON.stringify(defaultPosts));
+        }
+
+        if (!localStorage.getItem('currentUser')) {
+            localStorage.setItem('currentUser', JSON.stringify(null));
+        }
+        
+        // 添加好感度数据存储
+        if (!localStorage.getItem('favorabilityData')) {
+            const favorabilityData = {
+                pineappleCat: 0,
+                flowerFox: 0,
+                petInteractions: {
+                    petCount: 0
+                }
+            };
+            localStorage.setItem('favorabilityData', JSON.stringify(favorabilityData));
+        }
+        };
+
+        // 获取数据
+        const getUsers = () => JSON.parse(localStorage.getItem('users') || '[]');
+        const getPosts = () => JSON.parse(localStorage.getItem('posts') || '[]');
+        const getCurrentUser = () => JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // 保存用户数据
+        const saveUsers = (users) => localStorage.setItem('users', JSON.stringify(users));
+        const savePosts = (posts) => localStorage.setItem('posts', JSON.stringify(posts));
+        const saveCurrentUser = (user) => localStorage.setItem('currentUser', JSON.stringify(user));
+        
+        // 获取和保存好感度数据
+        const getFavorabilityData = () => JSON.parse(localStorage.getItem('favorabilityData') || '{"pineappleCat":0,"flowerFox":0,"petInteractions":{"petCount":0}}');
+        const saveFavorabilityData = (data) => localStorage.setItem('favorabilityData', JSON.stringify(data));
+        
+        // 积分管理函数
+        const addPoints = (userId, pointsToAdd, isDailyLimit = true) => {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return false;
+            
+            // 检查日期是否更新，重置每日积分
+            const today = new Date().toDateString();
+            if (user.lastPointDate !== today) {
+                user.dailyPoints = 0;
+                user.lastPointDate = today;
+            }
+            
+            // 检查每日积分上限
+            if (isDailyLimit) {
+                const remainingPoints = 10 - user.dailyPoints;
+                if (pointsToAdd > remainingPoints) {
+                    pointsToAdd = remainingPoints;
+                }
+                if (pointsToAdd <= 0) return false;
+                
+                user.dailyPoints += pointsToAdd;
+            }
+            
+            user.points += pointsToAdd;
+            
+            saveUsers(users);
+            
+            // 如果是当前用户，也更新当前用户数据
+            const currentUser = getCurrentUser();
+            if (currentUser && currentUser.id === userId) {
+                currentUser.points = user.points;
+                currentUser.dailyPoints = user.dailyPoints;
+                currentUser.lastPointDate = user.lastPointDate;
+                saveCurrentUser(currentUser);
+            }
+            
+            return true;
+        };
+        
+        // 扣除积分
+        const deductPoints = (userId, pointsToDeduct) => {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user || user.points < pointsToDeduct) return false;
+            
+            user.points -= pointsToDeduct;
+            saveUsers(users);
+            
+            // 更新当前用户数据
+            const currentUser = getCurrentUser();
+            if (currentUser && currentUser.id === userId) {
+                currentUser.points = user.points;
+                saveCurrentUser(currentUser);
+            }
+            
+            return true;
+        };
+        
+        // 检查用户是否有权限删除内容
+        const canUserDelete = (contentUserId, currentUserId) => {
+            const currentUser = getUsers().find(u => u.id === currentUserId);
+            // 内容作者、版主或管理员都可以删除
+            return currentUserId === contentUserId || currentUser.role === 'moderator' || currentUser.role === 'admin';
+        };
+        
+        // 获取用户解锁的帖子列表
+        const getUserUnlockedPosts = (userId) => {
+            const user = getUsers().find(u => u.id === userId);
+            return user.unlockedPosts || [];
+        };
+        
+        // 添加解锁的帖子
+        const addUnlockedPost = (userId, postId) => {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            if (!user.unlockedPosts) {
+                user.unlockedPosts = [];
+            }
+            
+            if (!user.unlockedPosts.includes(postId)) {
+                user.unlockedPosts.push(postId);
+                saveUsers(users);
+                
+                // 更新当前用户数据
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.id === userId) {
+                    currentUser.unlockedPosts = user.unlockedPosts;
+                    saveCurrentUser(currentUser);
+                }
+            }
+        };
+
+        // 工具函数 - 生成UUID
+        const generateId = () => {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        };
+
+        // 工具函数 - 格式化时间
+        const formatTime = (timestamp) => {
+            const date = new Date(timestamp);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        };
+
+        // 页面切换函数
+        const showPage = (pageId) => {
+            document.querySelectorAll('#app > div').forEach(div => {
+                div.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        };
+
+        // 初始化页面
+        const initPage = () => {
+            initData();
+            const currentUser = getCurrentUser();
+            
+            // 根据当前用户状态显示相应页面
+            if (currentUser) {
+                showPage('forum-page');
+                document.getElementById('current-username').textContent = currentUser.username;
+                renderPosts('latest'); // 默认显示最新帖子
+            } else {
+                showPage('login-page');
+            }
+            
+            // 绑定事件监听
+            bindEvents();
+            
+            // 设置主题切换
+            setupThemeToggle();
+        };
+        
+        // 主题切换功能
+        const setupThemeToggle = () => {
+            // 从localStorage加载保存的主题
+            const savedTheme = localStorage.getItem('forum-theme') || 'default';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+                // 当个人页面加载时，会自动更新单选按钮状态
+            }
+            
+            // 监听主题设置选项
+            document.addEventListener('click', (e) => {
+                // 检查是否点击了主题选项
+                if (e.target.matches('#theme-default, #theme-default *, #radio-default')) {
+                    document.documentElement.classList.remove('dark-theme');
+                    localStorage.setItem('forum-theme', 'default');
+                    // 确保单选按钮状态正确
+                    if (document.getElementById('radio-default')) {
+                        document.getElementById('radio-default').checked = true;
+                    }
+                } else if (e.target.matches('#theme-dark, #theme-dark *, #radio-dark')) {
+                    document.documentElement.classList.add('dark-theme');
+                    localStorage.setItem('forum-theme', 'dark');
+                    // 确保单选按钮状态正确
+                    if (document.getElementById('radio-dark')) {
+                        document.getElementById('radio-dark').checked = true;
+                    }
+                }
+            });
+            
+            // 监听个人页面标签页切换，确保主题选项卡单选按钮状态正确
+            document.addEventListener('click', (e) => {
+                if (e.target.matches('.profile-tab-btn') && e.target.dataset.tab === 'theme-settings') {
+                    // 延迟执行以确保DOM已更新
+                    setTimeout(() => {
+                        const savedTheme = localStorage.getItem('forum-theme') || 'default';
+                        if (document.getElementById('radio-dark') && document.getElementById('radio-default')) {
+                            document.getElementById('radio-dark').checked = savedTheme === 'dark';
+                            document.getElementById('radio-default').checked = savedTheme === 'default';
+                        }
+                    }, 10);
+                }
+            });
+        };
+
+        // 绑定所有事件监听
+        const bindEvents = () => {
+            // 登录页面事件
+            document.getElementById('go-register').addEventListener('click', () => showPage('register-page'));
+            document.getElementById('login-btn').addEventListener('click', handleLogin);
+            
+            // 注册页面事件
+            document.getElementById('go-login').addEventListener('click', () => showPage('login-page'));
+            document.getElementById('register-btn').addEventListener('click', handleRegister);
+            
+            // 论坛页面事件
+            document.getElementById('user-menu-btn').addEventListener('click', toggleUserMenu);
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            document.getElementById('go-profile').addEventListener('click', goToProfile);
+            
+            // 为管理员管理标签页添加事件监听
+            document.addEventListener('click', (e) => {
+                if (e.target.matches('.profile-tab-btn') && e.target.dataset.tab === 'admin-management') {
+                    document.querySelectorAll('.profile-tab-btn').forEach(b => {
+                        b.classList.remove('border-primary', 'text-primary');
+                        b.classList.add('border-transparent', 'hover:text-gray-700');
+                    });
+                    e.target.classList.remove('border-transparent', 'hover:text-gray-700');
+                    e.target.classList.add('border-primary', 'text-primary');
+                    
+                    document.querySelectorAll('.profile-tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById('admin-management-tab')?.classList.remove('hidden');
+                }
+            });
+            document.getElementById('create-post-btn').addEventListener('click', () => {
+                document.getElementById('create-post-modal').classList.remove('hidden');
+                // 重置表单
+                document.getElementById('post-title').value = '';
+                document.getElementById('post-content').value = '';
+                document.getElementById('post-images').value = '';
+                document.getElementById('post-tags').value = '';
+                document.getElementById('tags-container').innerHTML = '';
+                document.getElementById('preview-images').innerHTML = '';
+                document.querySelectorAll('input[name="post-section"]').forEach(radio => radio.checked = false);
+            });
+            document.getElementById('cancel-post').addEventListener('click', () => {
+                document.getElementById('create-post-modal').classList.add('hidden');
+            });
+            document.getElementById('submit-post').addEventListener('click', handleSubmitPost);
+            
+            // 帖子标签处理
+            document.getElementById('post-tags').addEventListener('keydown', handleTagInput);
+            
+            // 积分可见性选项切换
+            document.querySelectorAll('input[name="post-visibility"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const pointsContainer = document.getElementById('points-required-container');
+                    if (this.value === 'points-locked') {
+                        pointsContainer.classList.remove('hidden');
+                    } else {
+                        pointsContainer.classList.add('hidden');
+                    }
+                });
+            });
+            
+            // 图片预览
+            document.getElementById('post-images').addEventListener('change', handleImagePreview);
+            
+            // 分类切换
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const category = e.target.dataset.category;
+                    document.querySelectorAll('.category-btn').forEach(b => {
+                        b.classList.remove('bg-primary', 'text-white');
+                        b.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                    });
+                    e.target.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                    e.target.classList.add('bg-primary', 'text-white');
+                    renderPosts(category);
+                });
+            });
+            
+            // 动物交互功能
+            let petCount = 0; // 摸头次数计数
+            
+            // 动物交互功能
+            
+            // 更新好感度显示
+            const updateFavorabilityDisplay = () => {
+                const favorabilityData = getFavorabilityData();
+                if (document.getElementById('flower-fox-favorability')) {
+                    document.getElementById('flower-fox-favorability').textContent = favorabilityData.flowerFox;
+                }
+                if (document.getElementById('pineapple-cat-favorability')) {
+                    document.getElementById('pineapple-cat-favorability').textContent = favorabilityData.pineappleCat;
+                }
+            };
+            
+            // 显示交互消息
+            const showInteractionMessage = (message) => {
+                const messageEl = document.getElementById('interaction-message');
+                messageEl.textContent = message;
+                setTimeout(() => {
+                    messageEl.textContent = '';
+                }, 3000);
+            };
+            
+            // 摸头按钮事件
+            document.getElementById('pet-head-btn')?.addEventListener('click', () => {
+                const favorabilityData = getFavorabilityData();
+                // 确保petInteractions对象存在
+                if (!favorabilityData.petInteractions) {
+                    favorabilityData.petInteractions = { petCount: 0 };
+                }
+                let petCount = favorabilityData.petInteractions.petCount || 0;
+                petCount++;
+                favorabilityData.petInteractions.petCount = petCount;
+                
+                if (petCount < 5) {
+                    // 前5次摸头，好感+1
+                    favorabilityData.pineappleCat += 1;
+                    saveFavorabilityData(favorabilityData);
+                    updateFavorabilityDisplay();
+                    showInteractionMessage('菠萝猫舒服地眯起了眼睛');
+                } else if (petCount < 10) {
+                    // 第5-9次摸头，好感无变化
+                    saveFavorabilityData(favorabilityData);
+                    showInteractionMessage('菠萝猫看起来有点不耐烦了');
+                } else if (petCount < 20) {
+                    // 第10-19次摸头
+                    saveFavorabilityData(favorabilityData);
+                    showInteractionMessage('菠萝猫感到烦躁');
+                } else {
+                    // 第20次及以后摸头
+                    favorabilityData.pineappleCat -= 100;
+                    saveFavorabilityData(favorabilityData);
+                    updateFavorabilityDisplay();
+                    showInteractionMessage('菠萝猫挠了你一爪子！好感度-100');
+                }
+            });
+            
+            // 喂食按钮事件
+            document.getElementById('feed-btn')?.addEventListener('click', () => {
+                document.getElementById('feed-options-modal').classList.remove('hidden');
+            });
+            
+            // 关闭喂食弹窗
+            document.getElementById('close-feed-modal-btn')?.addEventListener('click', () => {
+                document.getElementById('feed-options-modal').classList.add('hidden');
+            });
+            
+            // 喂食选项事件
+            document.getElementById('feed-rat-btn')?.addEventListener('click', () => {
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.points >= 1) {
+                    // 扣除1积分
+                    deductPoints(currentUser.id, 1);
+                    
+                    // 好感度-1
+                    const favorabilityData = getFavorabilityData();
+                    favorabilityData.pineappleCat -= 1;
+                    saveFavorabilityData(favorabilityData);
+                    updateFavorabilityDisplay();
+                    
+                    showInteractionMessage('菠萝猫很生气，好感度-1');
+                } else {
+                    showInteractionMessage('积分不足！');
+                }
+                document.getElementById('feed-options-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('feed-can-btn')?.addEventListener('click', () => {
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.points >= 3) {
+                    // 扣除3积分
+                    deductPoints(currentUser.id, 3);
+                    showInteractionMessage('菠萝猫闻了闻，没有吃');
+                } else {
+                    showInteractionMessage('积分不足！');
+                }
+                document.getElementById('feed-options-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('feed-banquet-btn')?.addEventListener('click', () => {
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.points >= 5) {
+                    // 扣除5积分
+                    deductPoints(currentUser.id, 5);
+                    
+                    // 好感度+5
+                    const favorabilityData = getFavorabilityData();
+                    favorabilityData.pineappleCat += 5;
+                    saveFavorabilityData(favorabilityData);
+                    updateFavorabilityDisplay();
+                    
+                    showInteractionMessage('菠萝猫吃得很开心，好感度+5');
+                } else {
+                    showInteractionMessage('积分不足！');
+                }
+                document.getElementById('feed-options-modal').classList.add('hidden');
+            });
+            
+            // 玩耍按钮事件
+            document.getElementById('play-btn')?.addEventListener('click', () => {
+                showInteractionMessage('菠萝猫没有理你，并用关心的眼神看着你');
+            });
+            
+            // 换装按钮事件
+            document.getElementById('change-outfit-btn')?.addEventListener('click', () => {
+                showInteractionMessage('还没有可购买的服装哦');
+            });
+            
+            // ？？？按钮事件
+            document.getElementById('mystery-btn')?.addEventListener('click', () => {
+                const favorabilityData = getFavorabilityData();
+                if (favorabilityData.pineappleCat >= 100 || favorabilityData.flowerFox >= 100) {
+                    showInteractionMessage('神秘功能已解锁！但暂时没有实际效果~');
+                } else {
+                    showInteractionMessage('菠萝猫咬了你一口');
+                }
+            });
+            
+            // 观察按钮事件
+            document.getElementById('observe-btn')?.addEventListener('click', () => {
+                showInteractionMessage('菠萝猫和花狐狸在一起玩');
+            });
+            
+            // 当点击【🦊🐱】分类时，更新好感度显示
+            document.querySelector('.category-btn[data-category="dev"]')?.addEventListener('click', () => {
+                updateFavorabilityDisplay();
+            });
+            
+            // 分区切换
+            document.querySelectorAll('.section-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const section = e.target.dataset.section;
+                    document.querySelectorAll('.section-btn').forEach(b => {
+                        b.classList.remove('bg-primary', 'text-white');
+                        b.classList.add('bg-gray-200', 'hover:bg-gray-300');
+                    });
+                    e.target.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+                    e.target.classList.add('bg-primary', 'text-white');
+                    renderPosts('sections', section);
+                });
+            });
+            
+            // 排序切换
+            document.getElementById('sort-select').addEventListener('change', (e) => {
+                const sortType = e.target.value;
+                const activeSection = document.querySelector('.section-btn.bg-primary').dataset.section;
+                renderPosts('sections', activeSection, sortType);
+            });
+            
+            // 搜索功能
+            document.getElementById('search-btn').addEventListener('click', () => {
+                document.getElementById('search-container').classList.remove('hidden');
+                document.getElementById('search-input').focus();
+            });
+            document.getElementById('cancel-search').addEventListener('click', () => {
+                document.getElementById('search-container').classList.add('hidden');
+                document.getElementById('search-input').value = '';
+            });
+            document.getElementById('do-search').addEventListener('click', handleSearch);
+            document.getElementById('search-input').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            
+            // 帖子详情页事件
+            document.getElementById('back-to-forum').addEventListener('click', () => {
+                showPage('forum-page');
+            });
+            document.getElementById('submit-comment').addEventListener('click', handleSubmitComment);
+            
+            // 个人主页事件
+            document.getElementById('back-to-forum-from-profile').addEventListener('click', () => {
+                showPage('forum-page');
+            });
+            
+            // 个人主页标签切换
+            document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const tab = e.target.dataset.tab;
+                    document.querySelectorAll('.profile-tab-btn').forEach(b => {
+                        b.classList.remove('border-primary', 'text-primary');
+                        b.classList.add('border-transparent', 'hover:text-gray-700');
+                    });
+                    e.target.classList.remove('border-transparent', 'hover:text-gray-700');
+                    e.target.classList.add('border-primary', 'text-primary');
+                    
+                    document.querySelectorAll('.profile-tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`${tab}-tab`).classList.remove('hidden');
+                    
+                    // 特定标签页需要重新渲染
+                    if (tab === 'my-posts') renderUserPosts(getCurrentUser().id);
+                    else if (tab === 'blocked-tags') renderBlockedTags();
+                    else if (tab === 'collections') renderCollections();
+                    else if (tab === 'following') renderFollowing();
+                    else if (tab === 'replies') renderReceivedReplies();
+                    else if (tab === 'likes') renderReceivedLikes();
+                });
+            });
+            
+            // 屏蔽标签事件
+            document.getElementById('add-block-tag').addEventListener('click', handleAddBlockTag);
+            
+            // 其他用户主页事件
+            document.getElementById('back-to-forum-from-other').addEventListener('click', () => {
+                showPage('forum-page');
+            });
+            
+            // 楼中楼回复事件
+            document.getElementById('cancel-reply-comment').addEventListener('click', () => {
+                document.getElementById('reply-comment-modal').classList.add('hidden');
+                document.getElementById('reply-comment-content').value = '';
+                // 清除存储的评论ID
+                window.replyingCommentId = null;
+            });
+            document.getElementById('submit-reply-comment').addEventListener('click', handleSubmitReplyComment);
+        };
+
+        // 处理登录
+        const handleLogin = () => {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                saveCurrentUser(user);
+                showPage('forum-page');
+                document.getElementById('current-username').textContent = user.username;
+                renderPosts('latest');
+                
+                // 清空表单
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                alert('用户名或密码错误');
+            }
+        };
+
+        // 处理注册
+        const handleRegister = () => {
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const answer = document.getElementById('register-answer').value.trim();
+            
+            // 验证输入
+            if (!username || !password || !answer) {
+                alert('请填写所有字段');
+                return;
+            }
+            
+            // 验证用户名格式
+            const usernameRegex = /^[a-zA-Z0-9]+$/;
+            if (!usernameRegex.test(username)) {
+                alert('用户名只能包含英文和数字');
+                return;
+            }
+            
+            // 验证答案
+            if (answer !== 'huasu99') {
+                alert('答案不正确');
+                return;
+            }
+            
+            // 检查用户名是否已存在
+            const users = getUsers();
+            if (users.some(u => u.username === username)) {
+                alert('用户名已存在');
+                return;
+            }
+            
+            // 创建新用户
+            const newUser = {
+                id: generateId(),
+                username,
+                password,
+                following: [], // 关注的用户ID
+                blockedTags: [], // 屏蔽的标签
+                collections: [] // 收藏的帖子ID
+            };
+            
+            users.push(newUser);
+            saveUsers(users);
+            saveCurrentUser(newUser);
+            
+            showPage('forum-page');
+            document.getElementById('current-username').textContent = newUser.username;
+            renderPosts('latest');
+            
+            // 清空表单
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-password').value = '';
+            document.getElementById('register-answer').value = '';
+        };
+
+        // 处理退出登录
+        const handleLogout = () => {
+            saveCurrentUser(null);
+            showPage('login-page');
+            toggleUserMenu(); // 关闭用户菜单
+        };
+
+        // 切换用户菜单显示状态
+        const toggleUserMenu = () => {
+            const menu = document.getElementById('user-menu');
+            menu.classList.toggle('hidden');
+        };
+
+        // 前往个人主页
+        const goToProfile = () => {
+            const currentUser = getCurrentUser();
+            showPage('profile-page');
+            
+            // 显示用户名、积分和角色
+            const roleText = currentUser.role === 'admin' ? '管理员' : currentUser.role === 'moderator' ? '版主' : '用户';
+            const roleColor = currentUser.role === 'admin' ? 'text-red-500' : currentUser.role === 'moderator' ? 'text-blue-500' : 'text-gray-500';
+            document.getElementById('profile-username').innerHTML = `
+                ${currentUser.username}
+                <span class="text-sm ${roleColor} ml-2">${roleText}</span>
+            `;
+            
+            // 显示积分信息
+            document.getElementById('profile-actions').innerHTML = `
+                <div class="bg-gray-100 px-4 py-2 rounded-lg">
+                    <span class="text-gray-700">积分: </span>
+                    <span class="font-bold text-primary">${currentUser.points || 0}</span>
+                </div>
+            `;
+            
+            // 根据用户角色显示管理员管理标签页
+            const adminTabContainer = document.getElementById('admin-management-tab-container');
+            if (!adminTabContainer) {
+                const tabsContainer = document.querySelector('.border-b.border-gray-200.mb-6 .flex');
+                if ((currentUser.role === 'admin' || currentUser.role === 'moderator') && tabsContainer) {
+                    // 检查是否已经存在管理员管理标签页
+                    if (!document.querySelector('.profile-tab-btn[data-tab="admin-management"]')) {
+                        const adminTab = document.createElement('button');
+                        adminTab.className = 'profile-tab-btn whitespace-nowrap px-4 py-2 border-b-2 border-transparent hover:text-gray-700 transition';
+                        adminTab.setAttribute('data-tab', 'admin-management');
+                        adminTab.textContent = '管理员管理';
+                        adminTab.id = 'admin-management-tab-container';
+                        tabsContainer.appendChild(adminTab);
+                    }
+                }
+            }
+            
+            // 初始化管理员管理标签页内容
+            initAdminManagementTab();
+        };
+        
+        // 初始化管理员管理标签页
+        const initAdminManagementTab = () => {
+            // 检查是否存在管理员管理标签页内容区域，如果不存在则创建
+            let adminTabContent = document.getElementById('admin-management-tab');
+            if (!adminTabContent) {
+                adminTabContent = document.createElement('div');
+                adminTabContent.id = 'admin-management-tab';
+                adminTabContent.className = 'profile-tab-content hidden';
+                document.getElementById('profile-content').appendChild(adminTabContent);
+            }
+            
+            // 设置管理员管理标签页内容
+            adminTabContent.innerHTML = `
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold mb-6">管理员管理</h3>
+                    
+                    <!-- 用户角色管理 -->
+                    <div class="mb-8">
+                        <h4 class="text-md font-medium mb-3">设置用户权限</h4>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <input type="text" id="admin-manage-username" placeholder="输入用户名" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                            <select id="admin-manage-role" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition">
+                                <option value="user">普通用户</option>
+                                <option value="moderator">版主</option>
+                                <option value="admin">管理员</option>
+                            </select>
+                            <button id="admin-manage-set-role" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition">设置权限</button>
+                        </div>
+                        <p id="admin-manage-message" class="mt-2 text-sm text-gray-500"></p>
+                    </div>
+                </div>
+            `;
+            
+            // 绑定设置权限按钮事件
+            document.getElementById('admin-manage-set-role').addEventListener('click', handleSetUserRole);
+        };
+        
+        // 设置用户角色
+        const handleSetUserRole = () => {
+            const username = document.getElementById('admin-manage-username').value.trim();
+            const role = document.getElementById('admin-manage-role').value;
+            const messageElement = document.getElementById('admin-manage-message');
+            
+            if (!username) {
+                messageElement.textContent = '请输入用户名';
+                messageElement.className = 'mt-2 text-sm text-red-500';
+                return;
+            }
+            
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.username === username);
+            
+            if (userIndex === -1) {
+                messageElement.textContent = '用户不存在';
+                messageElement.className = 'mt-2 text-sm text-red-500';
+                return;
+            }
+            
+            const currentUser = getCurrentUser();
+            // 只有管理员和版主可以修改用户角色
+            if (currentUser.role !== 'moderator' && currentUser.role !== 'admin') {
+                messageElement.textContent = '没有权限修改用户角色';
+                messageElement.className = 'mt-2 text-sm text-red-500';
+                return;
+            }
+            
+            // 更新用户角色
+            users[userIndex].role = role;
+            saveUsers(users);
+            
+            messageElement.textContent = `成功设置 ${username} 为 ${role === 'admin' ? '管理员' : role === 'moderator' ? '版主' : '普通用户'}`;
+            messageElement.className = 'mt-2 text-sm text-green-500';
+            
+            // 清空输入框
+            document.getElementById('admin-manage-username').value = '';
+        };
+            
+            // 默认显示"我的帖子"标签页
+            document.querySelectorAll('.profile-tab-btn')[0].click();
+
+        // 前往其他用户主页
+        const goToOtherUserPage = (userId) => {
+            const users = getUsers();
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            showPage('other-user-page');
+            
+            // 显示用户名、积分和角色
+            const roleText = user.role === 'admin' ? '管理员' : user.role === 'moderator' ? '版主' : '用户';
+            const roleColor = user.role === 'admin' ? 'text-red-500' : user.role === 'moderator' ? 'text-blue-500' : 'text-gray-500';
+            document.getElementById('other-username').innerHTML = `
+                ${user.username}
+                <span class="text-sm ${roleColor} ml-2">${roleText}</span>
+            `;
+            
+            // 显示积分信息和关注/取消关注按钮
+            const currentUser = getCurrentUser();
+            const actionsContainer = document.getElementById('other-user-actions');
+            actionsContainer.innerHTML = `
+                <div class="bg-gray-100 px-4 py-2 rounded-lg mr-4 inline-block">
+                    <span class="text-gray-700">积分: </span>
+                    <span class="font-bold text-primary">${user.points || 0}</span>
+                </div>
+            `;
+            
+            if (currentUser.id !== user.id) {
+                const isFollowing = currentUser.following && currentUser.following.includes(user.id);
+                const btn = document.createElement('button');
+                btn.className = isFollowing 
+                    ? 'px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition'
+                    : 'px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition';
+                btn.innerHTML = isFollowing 
+                    ? '<i class="fa fa-user-times mr-1"></i> 取消关注'
+                    : '<i class="fa fa-user-plus mr-1"></i> 关注';
+                btn.addEventListener('click', () => toggleFollow(user.id));
+                actionsContainer.appendChild(btn);
+            }
+            
+            // 渲染该用户的帖子
+            renderUserPosts(user.id);
+        };
+
+        // 切换关注状态
+        const toggleFollow = (userId) => {
+            const currentUser = getCurrentUser();
+            const users = getUsers();
+            
+            if (!currentUser.following) currentUser.following = [];
+            
+            const index = currentUser.following.indexOf(userId);
+            if (index === -1) {
+                // 关注
+                currentUser.following.push(userId);
+            } else {
+                // 取消关注
+                currentUser.following.splice(index, 1);
+            }
+            
+            // 更新用户数据
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            users[userIndex] = currentUser;
+            saveUsers(users);
+            saveCurrentUser(currentUser);
+            
+            // 重新渲染关注按钮
+            goToOtherUserPage(userId);
+        };
+
+        // 处理标签输入
+        const handleTagInput = (e) => {
+            if (e.key === 'Enter' && e.target.value.trim()) {
+                e.preventDefault();
+                const tag = e.target.value.trim();
+                const tagsContainer = document.getElementById('tags-container');
+                
+                // 检查标签数量
+                if (tagsContainer.children.length >= 20) {
+                    alert('最多只能添加20个标签');
+                    return;
+                }
+                
+                // 添加标签
+                const tagElement = document.createElement('div');
+                tagElement.className = 'bg-secondary text-primary px-3 py-1 rounded-full text-sm flex items-center';
+                tagElement.innerHTML = `${tag} <button type="button" class="ml-1 text-primary/70 hover:text-primary"><i class="fa fa-times"></i></button>`;
+                tagElement.dataset.tag = tag;
+                
+                // 绑定删除标签事件
+                tagElement.querySelector('button').addEventListener('click', () => {
+                    tagsContainer.removeChild(tagElement);
+                });
+                
+                tagsContainer.appendChild(tagElement);
+                e.target.value = '';
+            }
+        };
+
+        // 处理图片预览
+        const handleImagePreview = (e) => {
+            const files = e.target.files;
+            const previewContainer = document.getElementById('preview-images');
+            
+            // 清空现有预览
+            previewContainer.innerHTML = '';
+            
+            if (!files || files.length === 0) return;
+            
+            // 检查图片数量
+            if (files.length > 10) {
+                alert('最多只能上传10张图片');
+                e.target.value = '';
+                return;
+            }
+            
+            // 预览图片
+            Array.from(files).forEach((file, index) => {
+                // 检查文件大小
+                if (file.size > 15 * 1024 * 1024) {
+                    alert(`第${index + 1}张图片超过15MB限制`);
+                    e.target.value = '';
+                    previewContainer.innerHTML = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const preview = document.createElement('div');
+                    preview.className = 'relative w-24 h-24 bg-gray-100 rounded-lg overflow-hidden';
+                    preview.innerHTML = `
+                        <img src="${event.target.result}" alt="预览图" class="w-full h-full object-cover">
+                        <button type="button" class="absolute top-1 right-1 bg-black/50 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-black/70 transition" data-index="${index}">
+                            <i class="fa fa-times text-xs"></i>
+                        </button>
+                    `;
+                    previewContainer.appendChild(preview);
+                    
+                    // 绑定删除预览图事件
+                    preview.querySelector('button').addEventListener('click', (e) => {
+                        // 只删除当前预览图，不影响其他预览
+                        preview.remove();
+                        
+                        // 如果所有预览都删除了，清空文件输入框
+                        if (previewContainer.children.length === 0) {
+                            e.target.value = '';
+                        }
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+        };
+
+        // 处理发布帖子
+        const handleSubmitPost = () => {
+            const title = document.getElementById('post-title').value.trim();
+            // 获取内容并将换行符转换为HTML的br标签，以保留分段格式
+            const rawContent = document.getElementById('post-content').value.trim();
+            // 将\n换行符转换为<br>标签
+            const content = rawContent.replace(/\n/g, '<br>');
+            const tagsContainer = document.getElementById('tags-container');
+            const sectionRadios = document.querySelectorAll('input[name="post-section"]');
+            const visibilityRadios = document.querySelectorAll('input[name="post-visibility"]');
+            
+            // 验证输入
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+            
+            // 验证分区选择
+            let section = '';
+            sectionRadios.forEach(radio => {
+                if (radio.checked) section = radio.value;
+            });
+            if (!section) {
+                alert('请选择分区');
+                return;
+            }
+            
+            // 收集标签
+            const tags = Array.from(tagsContainer.children).map(el => el.dataset.tag);
+            
+            // 收集图片（实际项目中需要处理文件上传，这里仅模拟）
+            const images = [];
+            document.querySelectorAll('#preview-images img').forEach(img => {
+                images.push(img.src); // 存储base64格式的图片
+            });
+            
+            // 处理积分可见性设置
+            let isPointsLocked = false;
+            let pointsRequired = 0;
+            visibilityRadios.forEach(radio => {
+                if (radio.checked && radio.value === 'points-locked') {
+                    isPointsLocked = true;
+                    pointsRequired = parseInt(document.getElementById('points-required').value) || 5;
+                    // 限制积分范围
+                    pointsRequired = Math.max(1, Math.min(100, pointsRequired));
+                }
+            });
+            
+            // 创建新帖子
+            const currentUser = getCurrentUser();
+            const newPost = {
+                id: generateId(),
+                title,
+                content,
+                tags,
+                section,
+                images,
+                authorId: currentUser.id,
+                authorName: currentUser.username,
+                timestamp: Date.now(),
+                likes: [], // 点赞的用户ID
+                comments: [], // 评论
+                collections: [], // 收藏的用户ID
+                isPointsLocked,
+                pointsRequired
+            };
+            
+            // 保存帖子
+            const posts = getPosts();
+            posts.unshift(newPost); // 添加到最前面
+            savePosts(posts);
+            
+            // 发布帖子奖励5积分
+        addPoints(currentUser.id, 5, true);
+        showPointsToast('✅ 发布成功，获得5点积分奖励！');
+            
+            // 关闭弹窗并重新渲染帖子列表
+            document.getElementById('create-post-modal').classList.add('hidden');
+            renderPosts('latest');
+        };
+
+        // 渲染帖子列表
+        const renderPosts = (category, section = 'all', sortType = 'newest') => {
+            const postsContainer = document.getElementById('posts-container');
+            const sectionsFilter = document.getElementById('sections-filter');
+            const sortFilter = document.getElementById('sort-filter');
+            const devMessage = document.getElementById('dev-message');
+            
+            // 重置显示状态
+            sectionsFilter.classList.add('hidden');
+            sortFilter.classList.add('hidden');
+            devMessage.classList.add('hidden');
+            postsContainer.innerHTML = '';
+            
+            let posts = getPosts();
+            const currentUser = getCurrentUser();
+            
+            // 根据分类筛选帖子
+            switch (category) {
+                case 'latest':
+                    // 最新帖子，先过滤屏蔽标签，再按时间倒序（确保最新的在最前）
+                    posts = posts.filter(post => {
+                        if (currentUser.blockedTags && currentUser.blockedTags.length > 0) {
+                            return !post.tags.some(tag => currentUser.blockedTags.includes(tag));
+                        }
+                        return true;
+                    }).sort((a, b) => b.timestamp - a.timestamp); // 强制按时间倒序
+                    break;
+                    
+                case 'following':
+                    // 关注的用户的帖子
+                    if (currentUser.following && currentUser.following.length > 0) {
+                        posts = posts.filter(post => {
+                            const isFollowing = currentUser.following.includes(post.authorId);
+                            // 同时过滤屏蔽标签
+                            if (currentUser.blockedTags && currentUser.blockedTags.length > 0) {
+                                return isFollowing && !post.tags.some(tag => currentUser.blockedTags.includes(tag));
+                            }
+                            return isFollowing;
+                        });
+                    } else {
+                        posts = [];
+                    }
+                    break;
+                    
+                case 'sections':
+                    // 分区帖子
+                    sectionsFilter.classList.remove('hidden');
+                    sortFilter.classList.remove('hidden');
+                    
+                    posts = posts.filter(post => {
+                        const isInSection = section === 'all' || post.section === section;
+                        // 同时过滤屏蔽标签
+                        if (currentUser.blockedTags && currentUser.blockedTags.length > 0) {
+                            return isInSection && !post.tags.some(tag => currentUser.blockedTags.includes(tag));
+                        }
+                        return isInSection;
+                    });
+                    
+                    // 排序
+                    if (sortType === 'mostLiked') {
+                        posts.sort((a, b) => b.likes.length - a.likes.length);
+                    }
+                    break;
+                    
+                case 'dev':
+                    // 功能开发中
+                    devMessage.classList.remove('hidden');
+                    return;
+            }
+            
+            // 按时间倒序（除了分区的点赞排序）
+            if (category !== 'sections' || sortType === 'newest') {
+                posts.sort((a, b) => b.timestamp - a.timestamp);
+            }
+            
+            // 渲染帖子
+            if (posts.length === 0) {
+                postsContainer.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-folder-open-o text-2xl mb-2"></i><p>暂无帖子</p></div>';
+                return;
+            }
+            
+            posts.forEach(post => {
+                const isLiked = post.likes && post.likes.includes(currentUser.id);
+                const isCollected = currentUser.collections && currentUser.collections.includes(post.id);
+                
+                // 截取内容前100字，但先移除HTML标签，避免显示不完整的标签
+                // 创建临时元素来移除HTML标签
+                const tempElement = document.createElement('div');
+                tempElement.innerHTML = post.content;
+                const plainTextContent = tempElement.textContent || tempElement.innerText || '';
+                
+                const shortContent = plainTextContent.length > 100 
+                    ? plainTextContent.substring(0, 100) + '...' 
+                    : plainTextContent;
+                
+                // 检查是否是积分解锁帖子，且不是作者也没有解锁
+                const isPointsLockedPost = post.isPointsLocked && currentUser.id !== post.authorId;
+                const hasUnlockedPost = currentUser.unlockedPosts && currentUser.unlockedPosts.includes(post.id);
+                const needToUnlock = isPointsLockedPost && !hasUnlockedPost;
+                
+                // 帖子标题处理 - 积分解锁帖子添加特殊标记
+                let displayTitle = post.title;
+                if (needToUnlock) {
+                    displayTitle = '🔒 ' + post.title;
+                }
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                postElement.dataset.postId = post.id;
+                
+                // 帖子HTML
+                let postHtml = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <span class="text-sm bg-secondary text-primary px-2 py-1 rounded-full mr-2">${post.section}</span>
+                            <span class="text-sm text-gray-500">
+                                <a href="#" class="author-link" data-user-id="${post.authorId}">${post.authorName}</a> · ${formatTime(post.timestamp)}
+                            </span>
+                        </div>
+                        ${canUserDelete(post.authorId, currentUser.id) ? `
+                            <button class="delete-post-btn text-gray-400 hover:text-red-500 transition" data-post-id="${post.id}">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 post-title" data-post-id="${post.id}">${displayTitle}</h3>
+                `;
+                
+                // 标签
+                if (post.tags && post.tags.length > 0) {
+                    postHtml += '<div class="flex flex-wrap gap-2 mb-3">';
+                    post.tags.forEach(tag => {
+                        postHtml += `<span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">${tag}</span>`;
+                    });
+                    postHtml += '</div>';
+                }
+                
+                // 内容和图片 - 积分解锁帖子隐藏预览
+                if (needToUnlock) {
+                    postHtml += `
+                        <div class="text-gray-500 mb-4 italic text-center py-8">
+                            <i class="fa fa-lock mr-2"></i>此内容需要花费${post.pointsRequired}积分解锁后查看
+                        </div>
+                    `;
+                } else {
+                    if (post.images && post.images.length > 0) {
+                        // 有图片的帖子显示标题和首图
+                        postHtml += `
+                            <div class="mb-4">
+                                <img src="${post.images[0]}" alt="帖子图片" class="w-full h-48 object-cover rounded-lg">
+                            </div>
+                        `;
+                    } else {
+                        // 无图片的帖子显示内容前100字
+                        postHtml += `<div class="text-gray-700 mb-4">${shortContent}</div>`;
+                    }
+                }
+                
+                // 操作按钮
+                postHtml += `
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-4">
+                            <button class="like-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-thumbs-o-up mr-1 ${isLiked ? 'text-primary' : ''}"></i>
+                                <span>${post.likes ? post.likes.length : 0}</span>
+                            </button>
+                            <button class="collect-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-bookmark-o mr-1 ${isCollected ? 'text-primary' : ''}"></i>
+                                <span>收藏</span>
+                            </button>
+                            <button class="comment-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-comment-o mr-1"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                postElement.innerHTML = postHtml;
+                postsContainer.appendChild(postElement);
+                
+                // 绑定帖子标题点击事件 - 确保积分解锁帖子也能正确跳转
+                const titleElement = postElement.querySelector('.post-title');
+                if (titleElement) {
+                    titleElement.style.cursor = 'pointer';
+                    titleElement.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        showPostDetail(post.id);
+                    });
+                }
+                
+                // 绑定作者点击事件
+                postElement.querySelector('.author-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(post.authorId);
+                });
+                
+                // 绑定点赞事件
+                postElement.querySelector('.like-btn').addEventListener('click', () => {
+                    handleLikePost(post.id);
+                });
+                
+                // 绑定收藏事件
+                postElement.querySelector('.collect-btn').addEventListener('click', () => {
+                    handleCollectPost(post.id);
+                });
+                
+                // 绑定评论按钮事件（跳转到详情页）
+                postElement.querySelector('.comment-btn').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+            
+            // 绑定解锁按钮事件
+            const unlockBtn = document.getElementById('unlock-post-btn');
+            if (unlockBtn) {
+                unlockBtn.addEventListener('click', () => {
+                    const postId = window.currentPostId;
+                    const requiredPoints = parseInt(unlockBtn.dataset.points);
+                    if (postId && !isNaN(requiredPoints)) {
+                        const currentUser = getCurrentUser();
+                        const posts = getPosts();
+                        const postIndex = posts.findIndex(p => p.id === postId);
+                        
+                        if (postIndex === -1 || !currentUser) return;
+                        
+                        // 检查积分是否足够
+                        if (!currentUser.points || currentUser.points < requiredPoints) {
+                            alert('积分不足，无法解锁帖子');
+                            return;
+                        }
+                        
+                        // 扣除积分
+                        deductPoints(currentUser.id, requiredPoints);
+                        
+                        // 添加到已解锁列表
+                        if (!currentUser.unlockedPosts) {
+                            currentUser.unlockedPosts = [];
+                        }
+                        currentUser.unlockedPosts.push(postId);
+                        
+                        // 保存用户数据
+                        const users = getUsers();
+                        const userIndex = users.findIndex(u => u.id === currentUser.id);
+                        if (userIndex !== -1) {
+                            users[userIndex] = currentUser;
+                            saveUsers(users);
+                        }
+                        
+                        // 给帖子作者奖励积分
+                        const postAuthor = users.find(u => u.id === posts[postIndex].authorId);
+                        if (postAuthor && postAuthor.id !== currentUser.id) {
+                            addPoints(postAuthor.id, Math.floor(requiredPoints * 0.8)); // 作者获得80%的积分
+                        }
+                        
+                        // 显示帖子内容
+                        showPostDetail(postId);
+                    }
+                });
+            }
+                
+                // 绑定删除帖子事件
+                if (canUserDelete(post.authorId, currentUser.id)) {
+                    postElement.querySelector('.delete-post-btn').addEventListener('click', () => {
+                        handleDeletePost(post.id);
+                    });
+                }
+            });
+        };
+
+        // 显示帖子详情
+        const showPostDetail = (postId) => {
+            const posts = getPosts();
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            const currentUser = getCurrentUser();
+            const isAuthor = post.authorId === currentUser.id;
+            const isLiked = post.likes && post.likes.includes(currentUser.id);
+            const isCollected = currentUser.collections && currentUser.collections.includes(post.id);
+            
+            // 检查是否需要解锁帖子
+            const isPointsLocked = post.isPointsLocked || false;
+            const requiredPoints = post.pointsRequired || 0;
+            const unlockedPosts = getUserUnlockedPosts(currentUser.id);
+            const hasUnlocked = unlockedPosts.includes(postId);
+            
+            // 如果是积分解锁帖子且用户不是作者且未解锁，则显示简化的解锁确认弹窗
+            if (isPointsLocked && !isAuthor && !hasUnlocked) {
+                // 简化的解锁确认流程
+                if (confirm(`是否花费 ${requiredPoints} 积分解锁此帖子？您当前拥有 ${currentUser.points || 0} 积分`)) {
+                    if (currentUser.points >= requiredPoints) {
+                        // 扣除积分
+                        deductPoints(currentUser.id, requiredPoints);
+                        // 添加到已解锁列表
+                        addUnlockedPost(currentUser.id, postId);
+                        // 显示解锁成功提示
+                        showPointsToast(`解锁成功！扣除 ${requiredPoints} 积分`);
+                    } else {
+                        alert('积分不足，无法解锁此帖子');
+                        return;
+                    }
+                } else {
+                    return; // 用户取消解锁
+                }
+            }
+            
+            const postDetailContainer = document.getElementById('post-detail');
+            
+            // 构建帖子详情HTML
+            let postHtml = `
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center">
+                        <span class="text-sm bg-secondary text-primary px-2 py-1 rounded-full mr-2">${post.section}</span>
+                        <span class="text-sm text-gray-500">
+                            <a href="#" class="author-link" data-user-id="${post.authorId}">${post.authorName}</a> · ${formatTime(post.timestamp)}
+                        </span>
+                    </div>
+                    ${canUserDelete(post.authorId, currentUser.id) ? `
+                        <button class="delete-post-btn text-gray-400 hover:text-red-500 transition" data-post-id="${post.id}">
+                            <i class="fa fa-trash-o"></i> 删除
+                        </button>
+                    ` : ''}
+                </div>
+                <h1 class="text-2xl font-bold mb-4">${post.title}</h1>
+            `;
+            
+            // 标签
+            if (post.tags && post.tags.length > 0) {
+                postHtml += '<div class="flex flex-wrap gap-2 mb-4">';
+                post.tags.forEach(tag => {
+                    postHtml += `<span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">${tag}</span>`;
+                });
+                postHtml += '</div>';
+            }
+            
+            // 内容
+            postHtml += `<div class="text-gray-700 mb-6">${post.content}</div>`;
+            
+            // 图片
+            if (post.images && post.images.length > 0) {
+                postHtml += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">';
+                post.images.forEach(img => {
+                    postHtml += `<img src="${img}" alt="帖子图片" class="w-full h-auto object-cover rounded-lg">`;
+                });
+                postHtml += '</div>';
+            }
+            
+            // 操作按钮
+            postHtml += `
+                <div class="flex space-x-6 pt-4 border-t border-gray-200">
+                    <button class="like-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                        <i class="fa fa-thumbs-o-up mr-2 ${isLiked ? 'text-primary' : ''}"></i>
+                        <span>${post.likes ? post.likes.length : 0} 点赞</span>
+                    </button>
+                    <button class="collect-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                        <i class="fa fa-bookmark-o mr-2 ${isCollected ? 'text-primary' : ''}"></i>
+                        <span>收藏</span>
+                    </button>
+                    <button class="comment-btn flex items-center text-gray-500 hover:text-primary transition">
+                        <i class="fa fa-comment-o mr-2"></i>
+                        <span>${post.comments ? post.comments.length : 0} 评论</span>
+                    </button>
+                </div>
+            `;
+            
+            postDetailContainer.innerHTML = postHtml;
+            document.getElementById('comments-count').textContent = post.comments ? post.comments.length : 0;
+            
+            // 存储当前查看的帖子ID
+            window.currentPostId = postId;
+            
+            // 绑定作者点击事件
+            postDetailContainer.querySelector('.author-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                goToOtherUserPage(post.authorId);
+            });
+            
+            // 绑定点赞事件
+            postDetailContainer.querySelector('.like-btn').addEventListener('click', () => {
+                handleLikePost(postId);
+                // 重新渲染帖子详情
+                showPostDetail(postId);
+            });
+            
+            // 绑定收藏事件
+            postDetailContainer.querySelector('.collect-btn').addEventListener('click', () => {
+                handleCollectPost(postId);
+                // 重新渲染帖子详情
+                showPostDetail(postId);
+            });
+            
+            // 绑定删除帖子事件
+            if (canUserDelete(post.authorId, currentUser.id)) {
+                postDetailContainer.querySelector('.delete-post-btn')?.addEventListener('click', () => {
+                    if (confirm('确定要删除这篇帖子吗？')) {
+                        handleDeletePost(postId);
+                        showPage('forum-page');
+                        renderPosts('latest');
+                    }
+                });
+            }
+            
+            // 渲染评论
+            renderComments(postId);
+            
+            // 显示帖子详情页
+            showPage('post-detail-page');
+            
+            // 绑定解锁按钮事件
+            document.getElementById('unlock-post-btn').addEventListener('click', () => {
+                // 解锁逻辑
+                const currentUser = getCurrentUser();
+                const posts = getPosts();
+                const postIndex = posts.findIndex(p => p.id === postId);
+                
+                if (postIndex === -1 || !currentUser) return;
+                
+                // 检查积分是否足够
+                if (!currentUser.points || currentUser.points < requiredPoints) {
+                    alert('积分不足，无法解锁帖子');
+                    return;
+                }
+                
+                // 扣除积分
+                deductPoints(currentUser.id, requiredPoints);
+                
+                // 添加到已解锁列表
+                if (!currentUser.unlockedPosts) {
+                    currentUser.unlockedPosts = [];
+                }
+                currentUser.unlockedPosts.push(postId);
+                
+                // 保存用户数据
+                const users = getUsers();
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    saveUsers(users);
+                }
+                
+                // 给帖子作者奖励积分
+                const postAuthor = users.find(u => u.id === posts[postIndex].authorId);
+                if (postAuthor && postAuthor.id !== currentUser.id) {
+                    addPoints(postAuthor.id, Math.floor(requiredPoints * 0.8)); // 作者获得80%的积分
+                }
+                
+                // 显示帖子内容
+                showPostDetail(postId);
+            });
+            
+            // 绑定取消按钮事件
+            document.getElementById('unlock-cancel').addEventListener('click', () => {
+                showPage('forum-page');
+                renderPosts('latest');
+            });
+        };
+        
+        // 显示积分解锁确认界面
+        const showPointsUnlockConfirmation = (postId, requiredPoints) => {
+            // 简化版本：直接使用系统confirm对话框
+            const currentUser = getCurrentUser();
+            
+            if (confirm(`是否花费 ${requiredPoints} 积分解锁此帖子？您当前拥有 ${currentUser.points || 0} 积分`)) {
+                if (currentUser.points >= requiredPoints) {
+                    // 扣除积分
+                    deductPoints(currentUser.id, requiredPoints);
+                    // 添加到已解锁列表
+                    addUnlockedPost(currentUser.id, postId);
+                    // 显示解锁成功提示
+                    showPointsToast(`解锁成功！扣除 ${requiredPoints} 积分`);
+                    
+                    // 显示帖子详情页
+                    showPage('post-detail-page');
+                    // 重新显示帖子详情
+                    document.getElementById('comments-section').style.display = 'block';
+                    showPostDetail(postId);
+                } else {
+                    alert('积分不足，无法解锁此帖子');
+                }
+            }
+        };
+        
+
+        
+        // 渲染评论
+        const renderComments = (postId) => {
+            const posts = getPosts();
+            const post = posts.find(p => p.id === postId);
+            if (!post || !post.comments) {
+                document.getElementById('comments-container').innerHTML = '<div class="text-center py-6 text-gray-500">暂无评论</div>';
+                return;
+            }
+            
+            const commentsContainer = document.getElementById('comments-container');
+            commentsContainer.innerHTML = '';
+            const currentUser = getCurrentUser();
+            
+            // 按时间排序评论（最新的在后面）
+            const sortedComments = [...post.comments].sort((a, b) => a.timestamp - b.timestamp);
+            
+            sortedComments.forEach(comment => {
+                const isCommentAuthor = comment.authorId === currentUser.id;
+                const isPostAuthor = post.authorId === currentUser.id;
+                
+                const commentElement = document.createElement('div');
+                commentElement.className = 'border-b border-gray-100 pb-6 last:border-0';
+                commentElement.dataset.commentId = comment.id;
+                
+                let commentHtml = `
+                    <div class="flex">
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start mb-2">
+                                <div>
+                                    <a href="#" class="author-link font-medium" data-user-id="${comment.authorId}">${comment.authorName}</a>
+                                    <span class="text-sm text-gray-500 ml-2">${formatTime(comment.timestamp)}</span>
+                                </div>
+                                ${(isCommentAuthor || isPostAuthor) ? `
+                                    <button class="delete-comment-btn text-gray-400 hover:text-red-500 transition" data-comment-id="${comment.id}">
+                                        <i class="fa fa-trash-o"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="text-gray-700 mb-3">${comment.content}</div>
+                            <div class="flex items-center space-x-4">
+                                <button class="reply-comment-btn text-sm text-primary hover:text-primary/80 transition" data-comment-id="${comment.id}">
+                                    回复
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 楼中楼回复
+                if (comment.replies && comment.replies.length > 0) {
+                    commentHtml += '<div class="ml-6 mt-4 space-y-4">';
+                    
+                    // 按时间排序回复
+                    const sortedReplies = [...comment.replies].sort((a, b) => a.timestamp - b.timestamp);
+                    
+                    sortedReplies.forEach(reply => {
+                        const isReplyAuthor = reply.authorId === currentUser.id;
+                        
+                        commentHtml += `
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <a href="#" class="author-link text-sm font-medium" data-user-id="${reply.authorId}">${reply.authorName}</a>
+                                        <span class="text-xs text-gray-500 ml-1">回复</span>
+                                        <a href="#" class="author-link text-sm font-medium" data-user-id="${reply.targetAuthorId}">${reply.targetAuthorName}</a>
+                                        <span class="text-xs text-gray-500 ml-2">${formatTime(reply.timestamp)}</span>
+                                    </div>
+                                    ${(isReplyAuthor || isPostAuthor) ? `
+                                        <button class="delete-reply-btn text-gray-400 hover:text-red-500 transition text-xs" data-comment-id="${comment.id}" data-reply-id="${reply.id}">
+                                            <i class="fa fa-trash-o"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                                <div class="text-gray-700 text-sm">${reply.content}</div>
+                                <button class="reply-comment-btn text-xs text-primary hover:text-primary/80 transition mt-1" data-comment-id="${comment.id}" data-reply-to="${reply.authorId}" data-reply-to-name="${reply.authorName}">
+                                    回复
+                                </button>
+                            </div>
+                        `;
+                    });
+                    
+                    commentHtml += '</div>';
+                }
+                
+                commentElement.innerHTML = commentHtml;
+                commentsContainer.appendChild(commentElement);
+                
+                // 绑定作者点击事件
+                commentElement.querySelectorAll('.author-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        goToOtherUserPage(link.dataset.userId);
+                    });
+                });
+                
+                // 绑定回复按钮事件
+                commentElement.querySelectorAll('.reply-comment-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const commentId = btn.dataset.commentId;
+                        const replyTo = btn.dataset.replyTo;
+                        const replyToName = btn.dataset.replyToName;
+                        
+                        // 存储要回复的评论ID
+                        window.replyingCommentId = commentId;
+                        window.replyingTo = replyTo;
+                        window.replyingToName = replyToName;
+                        
+                        // 显示回复弹窗
+                        document.getElementById('reply-comment-modal').classList.remove('hidden');
+                        document.getElementById('reply-comment-content').focus();
+                    });
+                });
+                
+                // 绑定删除评论事件
+                if (commentElement.querySelector('.delete-comment-btn')) {
+                    commentElement.querySelector('.delete-comment-btn').addEventListener('click', () => {
+                        handleDeleteComment(postId, comment.id);
+                    });
+                }
+                
+                // 绑定删除回复事件
+                commentElement.querySelectorAll('.delete-reply-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        handleDeleteReply(postId, btn.dataset.commentId, btn.dataset.replyId);
+                    });
+                });
+            });
+        };
+
+        // 处理提交评论
+        const handleSubmitComment = () => {
+            const postId = window.currentPostId;
+            if (!postId) return;
+            
+            const content = document.getElementById('comment-content').value.trim();
+            if (!content) {
+                alert('请输入评论内容');
+                return;
+            }
+            
+            const currentUser = getCurrentUser();
+            const posts = getPosts();
+            const postIndex = posts.findIndex(p => p.id === postId);
+            
+            if (postIndex === -1) return;
+            
+            // 创建新评论
+            const newComment = {
+                id: generateId(),
+                content,
+                authorId: currentUser.id,
+                authorName: currentUser.username,
+                timestamp: Date.now(),
+                replies: []
+            };
+            
+            // 添加评论到帖子
+            if (!posts[postIndex].comments) {
+                posts[postIndex].comments = [];
+            }
+            posts[postIndex].comments.push(newComment);
+            savePosts(posts);
+            
+            // 发布评论奖励1积分
+            addPoints(currentUser.id, 1, true);
+            showPointsToast('✅ 评论成功，获得1点积分奖励！');
+            
+            // 清空输入框并重新渲染评论
+            document.getElementById('comment-content').value = '';
+            renderComments(postId);
+            document.getElementById('comments-count').textContent = posts[postIndex].comments.length;
+        };
+
+        // 处理提交楼中楼回复
+        const handleSubmitReplyComment = () => {
+            const postId = window.currentPostId;
+            const commentId = window.replyingCommentId;
+            if (!postId || !commentId) return;
+            
+            const content = document.getElementById('reply-comment-content').value.trim();
+            if (!content) {
+                alert('请输入回复内容');
+                return;
+            }
+            
+            const currentUser = getCurrentUser();
+            const posts = getPosts();
+            const postIndex = posts.findIndex(p => p.id === postId);
+            
+            if (postIndex === -1) return;
+            
+            // 找到评论
+            const commentIndex = posts[postIndex].comments.findIndex(c => c.id === commentId);
+            if (commentIndex === -1) return;
+            
+            // 获取回复目标信息
+            let targetAuthorId, targetAuthorName;
+            if (window.replyingTo) {
+                // 回复某个回复
+                targetAuthorId = window.replyingTo;
+                targetAuthorName = window.replyingToName;
+            } else {
+                // 直接回复评论作者
+                targetAuthorId = posts[postIndex].comments[commentIndex].authorId;
+                targetAuthorName = posts[postIndex].comments[commentIndex].authorName;
+            }
+            
+            // 创建新回复
+            const newReply = {
+                id: generateId(),
+                content,
+                authorId: currentUser.id,
+                authorName: currentUser.username,
+                targetAuthorId,
+                targetAuthorName,
+                timestamp: Date.now()
+            };
+            
+            // 添加回复到评论
+            if (!posts[postIndex].comments[commentIndex].replies) {
+                posts[postIndex].comments[commentIndex].replies = [];
+            }
+            posts[postIndex].comments[commentIndex].replies.push(newReply);
+            savePosts(posts);
+            
+            // 发布回复奖励2积分
+        addPoints(currentUser.id, 2, true);
+        showPointsToast('✅ 回复成功，获得2点积分奖励！');
+            
+            // 关闭弹窗并重新渲染评论
+            document.getElementById('reply-comment-modal').classList.add('hidden');
+            document.getElementById('reply-comment-content').value = '';
+            renderComments(postId);
+            document.getElementById('comments-count').textContent = posts[postIndex].comments.length;
+            
+            // 清除存储的评论ID
+            window.replyingCommentId = null;
+            window.replyingTo = null;
+            window.replyingToName = null;
+        };
+
+        // 处理删除评论
+        const handleDeleteComment = (postId, commentId) => {
+            if (!confirm('确定要删除这条评论吗？')) return;
+            
+            const posts = getPosts();
+            const postIndex = posts.findIndex(p => p.id === postId);
+            
+            if (postIndex === -1 || !posts[postIndex].comments) return;
+            
+            // 删除评论
+            posts[postIndex].comments = posts[postIndex].comments.filter(c => c.id !== commentId);
+            savePosts(posts);
+            
+            // 重新渲染评论
+            renderComments(postId);
+            document.getElementById('comments-count').textContent = posts[postIndex].comments.length;
+        };
+
+        // 处理删除回复
+        const handleDeleteReply = (postId, commentId, replyId) => {
+            if (!confirm('确定要删除这条回复吗？')) return;
+            
+            const posts = getPosts();
+            const postIndex = posts.findIndex(p => p.id === postId);
+            
+            if (postIndex === -1 || !posts[postIndex].comments) return;
+            
+            // 找到评论
+            const commentIndex = posts[postIndex].comments.findIndex(c => c.id === commentId);
+            if (commentIndex === -1 || !posts[postIndex].comments[commentIndex].replies) return;
+            
+            // 删除回复
+            posts[postIndex].comments[commentIndex].replies = 
+                posts[postIndex].comments[commentIndex].replies.filter(r => r.id !== replyId);
+            savePosts(posts);
+            
+            // 重新渲染评论
+            renderComments(postId);
+        };
+
+        // 显示积分奖励提示框
+        const showPointsToast = (message) => {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-4 right-4 bg-green-100 text-green-800 px-4 py-2 rounded-lg z-50 transform transition-all';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2000);
+        };
+        
+        // 处理点赞帖子
+        const handleLikePost = (postId) => {
+            const posts = getPosts();
+            const postIndex = posts.findIndex(p => p.id === postId);
+            if (postIndex === -1) return;
+            
+            const currentUser = getCurrentUser();
+            
+            // 初始化点赞数组
+            if (!posts[postIndex].likes) {
+                posts[postIndex].likes = [];
+            }
+            
+            // 点赞不可取消
+            if (!posts[postIndex].likes.includes(currentUser.id)) {
+                posts[postIndex].likes.push(currentUser.id);
+                savePosts(posts);
+                
+                // 给点赞用户自己增加1点积分
+                addPoints(currentUser.id, 1, true);
+                
+                // 给帖子作者增加积分奖励（1点）
+                const postAuthorId = posts[postIndex]?.authorId;
+                if (postAuthorId && postAuthorId !== currentUser.id) { // 自己点赞自己的帖子不给积分
+                    addPoints(postAuthorId, 1, false); // 暂时禁用每日限制，确保积分增加
+                }
+                
+                // 显示积分奖励提示
+                showPointsToast('✅ 获得1点积分奖励！');
+                
+                // 更新当前页面
+                if (document.getElementById('forum-page').classList.contains('hidden')) {
+                    // 在帖子详情页
+                    showPostDetail(postId);
+                } else {
+                    // 在论坛主页
+                    const activeCategory = document.querySelector('.category-btn.bg-primary').dataset.category;
+                    const activeSection = document.querySelector('.section-btn.bg-primary')?.dataset.section || 'all';
+                    const sortType = document.getElementById('sort-select').value || 'newest';
+                    renderPosts(activeCategory, activeSection, sortType);
+                }
+            }
+        };
+
+        // 处理收藏帖子
+        const handleCollectPost = (postId) => {
+            const currentUser = getCurrentUser();
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            // 初始化收藏数组
+            if (!currentUser.collections) {
+                currentUser.collections = [];
+            }
+            
+            const postIndex = currentUser.collections.indexOf(postId);
+            if (postIndex === -1) {
+                // 收藏 - 不增加积分
+                currentUser.collections.push(postId);
+                showPointsToast('✅ 收藏成功！');
+            } else {
+                // 取消收藏
+                currentUser.collections.splice(postIndex, 1);
+            }
+            
+            // 保存用户数据
+            users[userIndex] = currentUser;
+            saveUsers(users);
+            saveCurrentUser(currentUser);
+            
+            // 更新当前页面
+            if (document.getElementById('forum-page').classList.contains('hidden')) {
+                // 在帖子详情页
+                showPostDetail(postId);
+            } else {
+                // 在论坛主页
+                const activeCategory = document.querySelector('.category-btn.bg-primary').dataset.category;
+                const activeSection = document.querySelector('.section-btn.bg-primary')?.dataset.section || 'all';
+                const sortType = document.getElementById('sort-select').value || 'newest';
+                renderPosts(activeCategory, activeSection, sortType);
+            }
+        };
+
+        // 处理删除帖子
+        const handleDeletePost = (postId) => {
+            if (!confirm('确定要删除这篇帖子吗？')) return;
+            
+            let posts = getPosts();
+            posts = posts.filter(p => p.id !== postId);
+            savePosts(posts);
+            
+            // 重新渲染时增加容错处理
+            if (!document.getElementById('forum-page').classList.contains('hidden')) {
+                // 尝试获取活跃分类，失败则默认渲染“最新”
+                const activeCategoryEl = document.querySelector('.category-btn.bg-primary');
+                const activeCategory = activeCategoryEl ? activeCategoryEl.dataset.category : 'latest';
+                const activeSection = document.querySelector('.section-btn.bg-primary')?.dataset.section || 'all';
+                const sortType = document.getElementById('sort-select').value || 'newest';
+                renderPosts(activeCategory, activeSection, sortType);
+            }
+        };
+
+        // 渲染用户帖子
+        const renderUserPosts = (userId) => {
+            const posts = getPosts();
+            const userPosts = posts.filter(p => p.authorId === userId)
+                .sort((a, b) => b.timestamp - a.timestamp);
+            
+            let container;
+            if (document.getElementById('profile-page').classList.contains('hidden')) {
+                // 其他用户主页
+                container = document.getElementById('other-user-posts-container');
+            } else {
+                // 个人主页
+                container = document.getElementById('user-posts-container');
+            }
+            
+            container.innerHTML = '';
+            
+            if (userPosts.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-file-text-o text-2xl mb-2"></i><p>暂无帖子</p></div>';
+                return;
+            }
+            
+            const currentUser = getCurrentUser();
+            
+            userPosts.forEach(post => {
+                const isAuthor = post.authorId === currentUser.id;
+                const isLiked = post.likes && post.likes.includes(currentUser.id);
+                const isCollected = currentUser.collections && currentUser.collections.includes(post.id);
+                
+                // 截取内容前100字
+                const shortContent = post.content.length > 100 
+                    ? post.content.substring(0, 100) + '...' 
+                    : post.content;
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                postElement.dataset.postId = post.id;
+                
+                // 帖子HTML
+                let postHtml = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <span class="text-sm bg-secondary text-primary px-2 py-1 rounded-full mr-2">${post.section}</span>
+                            <span class="text-sm text-gray-500">${formatTime(post.timestamp)}</span>
+                        </div>
+                        ${canUserDelete(post.authorId, currentUser.id) ? `
+                            <button class="delete-post-btn text-gray-400 hover:text-red-500 transition" data-post-id="${post.id}">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 post-title" data-post-id="${post.id}">${post.title}</h3>
+                `;
+                
+                // 标签
+                if (post.tags && post.tags.length > 0) {
+                    postHtml += '<div class="flex flex-wrap gap-2 mb-3">';
+                    post.tags.forEach(tag => {
+                        postHtml += `<span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">${tag}</span>`;
+                    });
+                    postHtml += '</div>';
+                }
+                
+                // 内容和图片
+                if (post.images && post.images.length > 0) {
+                    // 有图片的帖子显示标题和首图
+                    postHtml += `
+                        <div class="mb-4">
+                            <img src="${post.images[0]}" alt="帖子图片" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                    `;
+                } else {
+                    // 无图片的帖子显示内容前100字
+                    postHtml += `<div class="text-gray-700 mb-4">${shortContent}</div>`;
+                }
+                
+                // 操作按钮
+                postHtml += `
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-4">
+                            <button class="like-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-thumbs-o-up mr-1 ${isLiked ? 'text-primary' : ''}"></i>
+                                <span>${post.likes ? post.likes.length : 0}</span>
+                            </button>
+                            <button class="collect-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-bookmark-o mr-1 ${isCollected ? 'text-primary' : ''}"></i>
+                                <span>收藏</span>
+                            </button>
+                            <button class="comment-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-comment-o mr-1"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                postElement.innerHTML = postHtml;
+                container.appendChild(postElement);
+                
+                // 绑定帖子标题点击事件
+                postElement.querySelector('.post-title').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+                
+                // 绑定点赞事件
+                postElement.querySelector('.like-btn').addEventListener('click', () => {
+                    handleLikePost(post.id);
+                    renderUserPosts(userId);
+                });
+                
+                // 绑定收藏事件
+                postElement.querySelector('.collect-btn').addEventListener('click', () => {
+                    handleCollectPost(post.id);
+                    renderUserPosts(userId);
+                });
+                
+                // 绑定评论按钮事件（跳转到详情页）
+                postElement.querySelector('.comment-btn').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+                
+                // 绑定删除帖子事件
+                if (isAuthor) {
+                    postElement.querySelector('.delete-post-btn').addEventListener('click', () => {
+                        handleDeletePost(post.id);
+                        renderUserPosts(userId);
+                    });
+                }
+            });
+        };
+
+        // 渲染屏蔽标签
+        const renderBlockedTags = () => {
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('blocked-tags-container');
+            container.innerHTML = '';
+            
+            if (!currentUser.blockedTags || currentUser.blockedTags.length === 0) {
+                container.innerHTML = '<div class="text-gray-500 py-4">暂无屏蔽的标签</div>';
+                return;
+            }
+            
+            currentUser.blockedTags.forEach(tag => {
+                const tagElement = document.createElement('div');
+                tagElement.className = 'bg-gray-100 px-3 py-1 rounded-full text-sm flex items-center';
+                tagElement.innerHTML = `${tag} <button type="button" class="ml-1 text-gray-500 hover:text-red-500" data-tag="${tag}"><i class="fa fa-times"></i></button>`;
+                container.appendChild(tagElement);
+                
+                // 绑定删除标签事件
+                tagElement.querySelector('button').addEventListener('click', (e) => {
+                    const tagToRemove = e.target.closest('button').dataset.tag;
+                    handleRemoveBlockTag(tagToRemove);
+                });
+            });
+        };
+
+        // 处理添加屏蔽标签
+        const handleAddBlockTag = () => {
+            const tagInput = document.getElementById('block-tag-input');
+            const tag = tagInput.value.trim();
+            
+            if (!tag) {
+                alert('请输入标签');
+                return;
+            }
+            
+            const currentUser = getCurrentUser();
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            // 初始化屏蔽标签数组
+            if (!currentUser.blockedTags) {
+                currentUser.blockedTags = [];
+            }
+            
+            // 检查标签数量
+            if (currentUser.blockedTags.length >= 30) {
+                alert('最多只能屏蔽30个标签');
+                return;
+            }
+            
+            // 检查是否已屏蔽
+            if (currentUser.blockedTags.includes(tag)) {
+                alert('该标签已被屏蔽');
+                return;
+            }
+            
+            // 添加标签
+            currentUser.blockedTags.push(tag);
+            
+            // 保存用户数据
+            users[userIndex] = currentUser;
+            saveUsers(users);
+            saveCurrentUser(currentUser);
+            
+            // 重新渲染
+            renderBlockedTags();
+            tagInput.value = '';
+        };
+
+        // 处理移除屏蔽标签
+        const handleRemoveBlockTag = (tag) => {
+            const currentUser = getCurrentUser();
+            const users = getUsers();
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if (!currentUser.blockedTags) return;
+            
+            // 移除标签
+            currentUser.blockedTags = currentUser.blockedTags.filter(t => t !== tag);
+            
+            // 保存用户数据
+            users[userIndex] = currentUser;
+            saveUsers(users);
+            saveCurrentUser(currentUser);
+            
+            // 重新渲染
+            renderBlockedTags();
+        };
+
+        // 渲染收藏
+        const renderCollections = () => {
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('collections-container');
+            container.innerHTML = '';
+            
+            if (!currentUser.collections || currentUser.collections.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-bookmark-o text-2xl mb-2"></i><p>暂无收藏的帖子</p></div>';
+                return;
+            }
+            
+            const posts = getPosts();
+            // 获取并排序收藏的帖子（最新的在前）
+            const collectedPosts = posts.filter(p => currentUser.collections.includes(p.id))
+                .sort((a, b) => b.timestamp - a.timestamp);
+            
+            collectedPosts.forEach(post => {
+                const isLiked = post.likes && post.likes.includes(currentUser.id);
+                
+                // 截取内容前100字
+                const shortContent = post.content.length > 100 
+                    ? post.content.substring(0, 100) + '...' 
+                    : post.content;
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                postElement.dataset.postId = post.id;
+                
+                // 帖子HTML
+                let postHtml = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <span class="text-sm bg-secondary text-primary px-2 py-1 rounded-full mr-2">${post.section}</span>
+                            <span class="text-sm text-gray-500">
+                                <a href="#" class="author-link" data-user-id="${post.authorId}">${post.authorName}</a> · ${formatTime(post.timestamp)}
+                            </span>
+                        </div>
+                        <button class="collect-btn flex items-center text-primary hover:text-primary/80 transition" data-post-id="${post.id}">
+                            <i class="fa fa-bookmark mr-1"></i>
+                            <span>取消收藏</span>
+                        </button>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 post-title" data-post-id="${post.id}">${post.title}</h3>
+                `;
+                
+                // 内容和图片
+                if (post.images && post.images.length > 0) {
+                    // 有图片的帖子显示标题和首图
+                    postHtml += `
+                        <div class="mb-4">
+                            <img src="${post.images[0]}" alt="帖子图片" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                    `;
+                } else {
+                    // 无图片的帖子显示内容前100字
+                    postHtml += `<div class="text-gray-700 mb-4">${shortContent}</div>`;
+                }
+                
+                // 操作按钮
+                postHtml += `
+                    <div class="flex space-x-4">
+                        <button class="like-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                            <i class="fa fa-thumbs-o-up mr-1 ${isLiked ? 'text-primary' : ''}"></i>
+                            <span>${post.likes ? post.likes.length : 0} 点赞</span>
+                        </button>
+                        <button class="comment-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                            <i class="fa fa-comment-o mr-1"></i>
+                            <span>${post.comments ? post.comments.length : 0} 评论</span>
+                        </button>
+                    </div>
+                `;
+                
+                postElement.innerHTML = postHtml;
+                container.appendChild(postElement);
+                
+                // 绑定帖子标题点击事件
+                postElement.querySelector('.post-title').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+                
+                // 绑定作者点击事件
+                postElement.querySelector('.author-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(post.authorId);
+                });
+                
+                // 绑定点赞事件
+                postElement.querySelector('.like-btn').addEventListener('click', () => {
+                    handleLikePost(post.id);
+                    renderCollections();
+                });
+                
+                // 绑定取消收藏事件
+                postElement.querySelector('.collect-btn').addEventListener('click', () => {
+                    handleCollectPost(post.id);
+                    renderCollections();
+                });
+                
+                // 绑定评论按钮事件（跳转到详情页）
+                postElement.querySelector('.comment-btn').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+            });
+        };
+
+        // 渲染关注列表
+        const renderFollowing = () => {
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('following-container');
+            container.innerHTML = '';
+            
+            if (!currentUser.following || currentUser.following.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-user-o text-2xl mb-2"></i><p>暂无关注的用户</p></div>';
+                return;
+            }
+            
+            const users = getUsers();
+            // 获取关注的用户
+            const followingUsers = users.filter(u => currentUser.following.includes(u.id));
+            
+            followingUsers.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'bg-white rounded-xl shadow-sm p-4 flex justify-between items-center';
+                
+                userElement.innerHTML = `
+                    <a href="#" class="user-link font-medium" data-user-id="${user.id}">${user.username}</a>
+                    <button class="unfollow-btn px-4 py-1 border border-gray-300 rounded-lg hover:bg-gray-100 transition text-sm" data-user-id="${user.id}">
+                        <i class="fa fa-user-times mr-1"></i> 取消关注
+                    </button>
+                `;
+                
+                container.appendChild(userElement);
+                
+                // 绑定用户点击事件
+                userElement.querySelector('.user-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(user.id);
+                });
+                
+                // 绑定取消关注事件
+                userElement.querySelector('.unfollow-btn').addEventListener('click', () => {
+                    toggleFollow(user.id);
+                    renderFollowing();
+                });
+            });
+        };
+
+        // 渲染收到的回复
+        const renderReceivedReplies = () => {
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('received-replies-container');
+            container.innerHTML = '';
+            
+            const posts = getPosts();
+            const replies = [];
+            
+            // 收集所有收到的回复
+            posts.forEach(post => {
+                // 只看自己的帖子
+                if (post.authorId !== currentUser.id) return;
+                
+                if (post.comments) {
+                    post.comments.forEach(comment => {
+                        // 评论是对自己帖子的回复
+                        if (comment.authorId !== currentUser.id) {
+                            replies.push({
+                                type: 'comment',
+                                id: comment.id,
+                                content: comment.content,
+                                authorId: comment.authorId,
+                                authorName: comment.authorName,
+                                timestamp: comment.timestamp,
+                                postId: post.id,
+                                postTitle: post.title
+                            });
+                        }
+                        
+                        // 楼中楼回复
+                        if (comment.replies) {
+                            comment.replies.forEach(reply => {
+                                // 回复是对自己的回复
+                                if (reply.targetAuthorId === currentUser.id && reply.authorId !== currentUser.id) {
+                                    replies.push({
+                                        type: 'reply',
+                                        id: reply.id,
+                                        content: reply.content,
+                                        authorId: reply.authorId,
+                                        authorName: reply.authorName,
+                                        timestamp: reply.timestamp,
+                                        postId: post.id,
+                                        postTitle: post.title,
+                                        commentId: comment.id
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            
+            // 按时间倒序排序
+            replies.sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (replies.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-reply text-2xl mb-2"></i><p>暂无收到的回复</p></div>';
+                return;
+            }
+            
+            replies.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                
+                let itemHtml = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <a href="#" class="author-link font-medium" data-user-id="${item.authorId}">${item.authorName}</a>
+                            <span class="text-sm text-gray-500 ml-2">${formatTime(item.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="text-gray-700 mb-3">${item.type === 'comment' ? '评论了你的帖子：' : '回复了你：'}${item.content}</div>
+                    <div class="text-sm text-primary">
+                        <a href="#" class="post-link" data-post-id="${item.postId}">查看：${item.postTitle}</a>
+                    </div>
+                `;
+                
+                itemElement.innerHTML = itemHtml;
+                container.appendChild(itemElement);
+                
+                // 绑定作者点击事件
+                itemElement.querySelector('.author-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(item.authorId);
+                });
+                
+                // 绑定帖子点击事件
+                itemElement.querySelector('.post-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPostDetail(item.postId);
+                });
+            });
+        };
+
+        // 渲染收到的点赞
+        const renderReceivedLikes = () => {
+            const currentUser = getCurrentUser();
+            const container = document.getElementById('received-likes-container');
+            container.innerHTML = '';
+            
+            const posts = getPosts();
+            const users = getUsers();
+            const likes = [];
+            
+            // 收集所有收到的点赞
+            posts.forEach(post => {
+                // 只看自己的帖子
+                if (post.authorId !== currentUser.id) return;
+                
+                if (post.likes && post.likes.length > 0) {
+                    post.likes.forEach(userId => {
+                        if (userId !== currentUser.id) {
+                            const user = users.find(u => u.id === userId);
+                            if (user) {
+                                likes.push({
+                                    userId,
+                                    username: user.username,
+                                    postId: post.id,
+                                    postTitle: post.title,
+                                    // 无法获取点赞时间，使用帖子发布时间代替
+                                    timestamp: post.timestamp
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+            
+            // 按时间倒序排序
+            likes.sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (likes.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-thumbs-o-up text-2xl mb-2"></i><p>暂无收到的点赞</p></div>';
+                return;
+            }
+            
+            likes.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                
+                itemElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <a href="#" class="author-link font-medium" data-user-id="${item.userId}">${item.username}</a>
+                            <span class="text-sm text-gray-500 ml-2">${formatTime(item.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="text-gray-700 mb-3">点赞了你的帖子</div>
+                    <div class="text-sm text-primary">
+                        <a href="#" class="post-link" data-post-id="${item.postId}">查看：${item.postTitle}</a>
+                    </div>
+                `;
+                
+                container.appendChild(itemElement);
+                
+                // 绑定作者点击事件
+                itemElement.querySelector('.author-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(item.userId);
+                });
+                
+                // 绑定帖子点击事件
+                itemElement.querySelector('.post-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPostDetail(item.postId);
+                });
+            });
+        };
+
+        // 处理搜索
+        const handleSearch = () => {
+            const keyword = document.getElementById('search-input').value.trim();
+            if (!keyword) return;
+            
+            const posts = getPosts();
+            const currentUser = getCurrentUser();
+            
+            // 搜索标题或用户名包含关键词的帖子
+            const searchResults = posts.filter(post => {
+                const matchesTitle = post.title.toLowerCase().includes(keyword.toLowerCase());
+                const matchesAuthor = post.authorName.toLowerCase().includes(keyword.toLowerCase());
+                
+                // 同时过滤屏蔽标签
+                if (currentUser.blockedTags && currentUser.blockedTags.length > 0) {
+                    const isBlocked = post.tags.some(tag => currentUser.blockedTags.includes(tag));
+                    return (matchesTitle || matchesAuthor) && !isBlocked;
+                }
+                
+                return matchesTitle || matchesAuthor;
+            }).sort((a, b) => b.timestamp - a.timestamp);
+            
+            // 显示搜索结果
+            const postsContainer = document.getElementById('posts-container');
+            postsContainer.innerHTML = '';
+            
+            if (searchResults.length === 0) {
+                postsContainer.innerHTML = '<div class="text-center py-10 text-gray-500"><i class="fa fa-search text-2xl mb-2"></i><p>没有找到匹配的帖子</p></div>';
+                return;
+            }
+            
+            // 渲染搜索结果（与正常帖子列表渲染逻辑相同）
+            searchResults.forEach(post => {
+                const isLiked = post.likes && post.likes.includes(currentUser.id);
+                const isCollected = currentUser.collections && currentUser.collections.includes(post.id);
+                
+                // 截取内容前100字
+                const shortContent = post.content.length > 100 
+                    ? post.content.substring(0, 100) + '...' 
+                    : post.content;
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'bg-white rounded-xl shadow-sm p-6 card-hover';
+                postElement.dataset.postId = post.id;
+                
+                // 帖子HTML
+                let postHtml = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <span class="text-sm bg-secondary text-primary px-2 py-1 rounded-full mr-2">${post.section}</span>
+                            <span class="text-sm text-gray-500">
+                                <a href="#" class="author-link" data-user-id="${post.authorId}">${post.authorName}</a> · ${formatTime(post.timestamp)}
+                            </span>
+                        </div>
+                        ${post.authorId === currentUser.id ? `
+                            <button class="delete-post-btn text-gray-400 hover:text-red-500 transition" data-post-id="${post.id}">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2 post-title" data-post-id="${post.id}">${post.title}</h3>
+                `;
+                
+                // 标签
+                if (post.tags && post.tags.length > 0) {
+                    postHtml += '<div class="flex flex-wrap gap-2 mb-3">';
+                    post.tags.forEach(tag => {
+                        postHtml += `<span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">${tag}</span>`;
+                    });
+                    postHtml += '</div>';
+                }
+                
+                // 内容和图片
+                if (post.images && post.images.length > 0) {
+                    // 有图片的帖子显示标题和首图
+                    postHtml += `
+                        <div class="mb-4">
+                            <img src="${post.images[0]}" alt="帖子图片" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                    `;
+                } else {
+                    // 无图片的帖子显示内容前100字
+                    postHtml += `<div class="text-gray-700 mb-4">${shortContent}</div>`;
+                }
+                
+                // 操作按钮
+                postHtml += `
+                    <div class="flex justify-between items-center">
+                        <div class="flex space-x-4">
+                            <button class="like-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-thumbs-o-up mr-1 ${isLiked ? 'text-primary' : ''}"></i>
+                                <span>${post.likes ? post.likes.length : 0}</span>
+                            </button>
+                            <button class="collect-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-bookmark-o mr-1 ${isCollected ? 'text-primary' : ''}"></i>
+                                <span>收藏</span>
+                            </button>
+                            <button class="comment-btn flex items-center text-gray-500 hover:text-primary transition" data-post-id="${post.id}">
+                                <i class="fa fa-comment-o mr-1"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                postElement.innerHTML = postHtml;
+                postsContainer.appendChild(postElement);
+                
+                // 绑定帖子标题点击事件
+                postElement.querySelector('.post-title').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+                
+                // 绑定作者点击事件
+                postElement.querySelector('.author-link').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    goToOtherUserPage(post.authorId);
+                });
+                
+                // 绑定点赞事件
+                postElement.querySelector('.like-btn').addEventListener('click', () => {
+                    handleLikePost(post.id);
+                    handleSearch(); // 重新搜索以更新点赞状态
+                });
+                
+                // 绑定收藏事件
+                postElement.querySelector('.collect-btn').addEventListener('click', () => {
+                    handleCollectPost(post.id);
+                    handleSearch(); // 重新搜索以更新收藏状态
+                });
+                
+                // 绑定评论按钮事件（跳转到详情页）
+                postElement.querySelector('.comment-btn').addEventListener('click', () => {
+                    showPostDetail(post.id);
+                });
+                
+                // 绑定删除帖子事件
+                if (post.authorId === currentUser.id) {
+                    postElement.querySelector('.delete-post-btn').addEventListener('click', () => {
+                        handleDeletePost(post.id);
+                        handleSearch(); // 重新搜索以更新列表
+                    });
+                }
+            });
+            
+            // 隐藏搜索框
+            document.getElementById('search-container').classList.add('hidden');
+        };
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
